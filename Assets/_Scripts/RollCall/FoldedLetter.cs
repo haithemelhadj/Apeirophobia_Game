@@ -53,14 +53,14 @@ namespace Apeirophobia.RollCall
             if (ledger)
             {
                 Line(91,140,837,140,pencil,1);
-                Line(91,296,837,296,pencil,1);
-                Line(231,140,231,296,pencil,1);
-                Line(598,140,598,296,pencil,1);
+                Line(91,328,837,328,pencil,1);
+                Line(231,140,231,328,pencil,1);
+                Line(598,140,598,328,pencil,1);
                 // The second borrower's name has been erased. Only their number remains.
                 for(int i=0;i<21;i++)
                 {
                     int x=263+rng.Next(19);
-                    int y=251+rng.Next(24);
+                    int y=277+rng.Next(24);
                     Line(x,y,x+170+rng.Next(45),y+rng.Next(-9,8),new Color32(111,83,61,255),1);
                 }
                 Line(655,402,700,415,red);
