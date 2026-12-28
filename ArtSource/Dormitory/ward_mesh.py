@@ -57,8 +57,12 @@ def join(name,metal=False):
     m.uv_layers.active_index=0;m.update();parts.clear()
     print(name,len(m.vertices))
 def export(name):
+    # Keep authoring files outside Assets and replace the existing FBX in place.
+    unity = out.parents[1] / "Assets/Art/RollCall/Ward"
+    if not unity.is_dir():
+        raise FileNotFoundError(unity)
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(out/(name+'.blend')),compress=True)
     for ob in bpy.context.scene.objects:
         ob.data.materials.clear();ob.data.update()
-    bpy.ops.export_scene.fbx(filepath=str(out/(name+'.fbx')),object_types={'MESH'},axis_forward='-Z',axis_up='Y',bake_anim=False,colors_type='LINEAR',bake_space_transform=True,apply_scale_options='FBX_SCALE_ALL')
+    bpy.ops.export_scene.fbx(filepath=str(unity/(name+'.fbx')),object_types={'MESH'},axis_forward='-Z',axis_up='Y',bake_anim=False,colors_type='LINEAR',bake_space_transform=True,apply_scale_options='FBX_SCALE_ALL')
