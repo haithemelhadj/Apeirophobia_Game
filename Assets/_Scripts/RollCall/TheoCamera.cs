@@ -1,0 +1,132 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Apeirophobia.RollCall
+{
+    public sealed class TheoCamera : MonoBehaviour
+    {
+        [Range(0.01f, 0.5f)] public float sensitivity = 0.105f;
+        [Range(1f, 5f)] public float distance = 2.65f;
+        [Range(35f, 75f)] public float fieldOfView = 46f;
+        [Range(0f, 8f)] public float runWidening = 4f;
+        [Range(-0.6f, 0.6f)] public float shoulder = 0.23f;
+        public LayerMask obstacles = 1;
+
+        [Header("Side view")]
+        [Range(6f, 13f)] public float trackDistance = 8.65f;
+        [Range(23f, 42f)] public float trackLens = 31f;
+        public bool SideView { get; private set; } = true;
+        float lead, depth;
+        Camera view;
+        float yaw, targetYaw, pitch, targetPitch, run, arm, returnSpeed;
+        Vector3 followOffset;
+        public float Yaw => SideView ? -90f : yaw;
+
+        public void Initialize(Camera camera)
+        {
+            view = camera;
+        }
+
+        public void ResetView()
+        {
+            lead = 0.8f;
+            depth = 0;
+            yaw = targetYaw = run = returnSpeed = 0f;
+            targetPitch = pitch = 9f;
+            arm = distance;
+            followOffset = Vector3.zero;
+        }
+
+        public void ReadOrbit(float dt)
+        {
+            if (Keyboard.current?.tabKey.wasPressedThisFrame == true)
+            {
+                SideView = !SideView;
+                Cursor.lockState = CursorLockMode.None;
+                ResetView();
+            }
+            if (SideView) return;
+            Mouse mouse = Mouse.current;
+            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+                Cursor.lockState = CursorLockMode.None;
+            if (mouse != null && Application.isFocused)
+            {
+                if (mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
+                else if (Cursor.lockState == CursorLockMode.Locked)
+                {
+                    Vector2 delta = mouse.delta.ReadValue() * sensitivity;
+                    targetYaw += delta.x;
+                    targetPitch = Mathf.Clamp(targetPitch - delta.y, -22f, 55f);
+                }
+            }
+            float response = 1f - Mathf.Exp(-38f * dt);
+            yaw = Mathf.Lerp(yaw, targetYaw, response);
+            pitch = Mathf.Lerp(pitch, targetPitch, response);
+        }
+
+        public void Follow(TheoMotor motor, float dt, float listen, float absence, float answer)
+        {
+            if (dt <= 0f) return;
+            run = Mathf.Lerp(run, motor.RunAmount, 1f - Mathf.Exp(-4.8f * dt));
+            if (SideView)
+            {
+                // All smoothing is relative to Theo. Crossing a room boundary never pans backwards.
+                float travel = motor.Velocity.z;
+                float target = Mathf.Abs(travel) < 0.08f ? Mathf.Lerp(.58f, -1.12f, listen) :
+                    Mathf.Sign(travel) * Mathf.Lerp(1.03f, 1.57f, run);
+                if (motor.Velocity.sqrMagnitude < .01f)
+                    target = Mathf.Lerp(Mathf.Lerp(target, 1.49f, absence), .12f, answer);
+                lead = Mathf.Lerp(lead, target, 1f - Mathf.Exp(-3.4f * dt));
+                depth = Mathf.Lerp(depth, transform.position.x * 0.55f, 1f - Mathf.Exp(-4f * dt));
+                float lens = trackLens + run * 1.6f - answer * 11.5f;
+                view.fieldOfView = lens;
+                float framing = Mathf.Max(1f, 1.5f / view.aspect);
+                Vector3 focus = new Vector3(depth, 1.38f - .075f * motor.CrouchAmount - .54f * answer, transform.position.z + lead);
+                Quaternion angle = Quaternion.Euler(10.5f, -86f, 0f);
+                view.transform.SetPositionAndRotation(focus - angle * Vector3.forward * (trackDistance * framing), angle);
+                return;
+            }
+            view.fieldOfView = fieldOfView + run * runWidening;
+            Quaternion rotation = Quaternion.Euler(pitch, yaw, 0);
+            // Filter a relative offset so a room wrap never sends the camera across the map.
+            followOffset = Vector3.Lerp(followOffset, -motor.Velocity * 0.072f, 1f - Mathf.Exp(-9f * dt));
+            Vector3 pivot = transform.position + Vector3.up * (.85f - .19f * motor.CrouchAmount);
+            Vector3 desired = rotation * new Vector3(shoulder, 0, -distance) + followOffset;
+            // Check the line of sight as well as the boom. Bed end panels extend above
+            // the mattress collider, so keep the lens on Theo's side of the furniture.
+            float limit = desired.magnitude;
+            Vector3 direction = desired / limit;
+            if (Physics.SphereCast(pivot, 0.16f, direction, out RaycastHit hit, limit, obstacles, QueryTriggerInteraction.Ignore))
+                limit = Mathf.Max(0.04f, hit.distance - 0.045f);
+            Vector3 flat = Vector3.ProjectOnPlane(desired, Vector3.up);
+            if (Physics.SphereCast(pivot, 0.18f, flat.normalized, out RaycastHit rail, flat.magnitude,
+                    obstacles, QueryTriggerInteraction.Ignore))
+                limit = Mathf.Min(limit, Mathf.Max(0.04f, rail.distance - 0.04f) * desired.magnitude / flat.magnitude);
+
+            // Retract immediately to stay outside geometry, ease back once clear.
+            if (limit < arm)
+            {
+                arm = limit;
+                returnSpeed = 0;
+            }
+            else arm = Mathf.SmoothDamp(arm, limit, ref returnSpeed, 0.16f, 8f, dt);
+            // When backed against a wall, keep Theo below the sightline without hiding him.
+            Vector3 offset = direction * arm;
+            float close = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(0.08f, 2.15f, arm));
+            float rise = close * Mathf.Max(0, 1.78f - offset.y);
+            if (rise > 0f && Physics.SphereCast(pivot + offset, 0.15f, Vector3.up, out RaycastHit overhead,
+                    rise, obstacles, QueryTriggerInteraction.Ignore))
+                rise = Mathf.Max(0, overhead.distance - 0.02f);
+            offset.y += rise;
+            float horizontal = new Vector2(offset.x, offset.z).magnitude;
+            float elevation = Mathf.Atan2(offset.y, horizontal + close * 0.205f) * Mathf.Rad2Deg;
+            float aim = Mathf.Lerp(pitch, elevation, Mathf.Clamp01(close * 2f));
+            view.transform.SetPositionAndRotation(pivot + offset, Quaternion.Euler(aim, yaw, 0f));
+        }
+
+        void OnDisable()
+        {
+            Cursor.lockState = CursorLockMode.None;
+        }
+    }
+}
