@@ -97,7 +97,7 @@ public class PlayerMovementTest1 : MonoBehaviour
         {
             LastTouchGroundTime = Time.time;
         }
-        else if (playerState == Pstate.jumping && rb.velocity.y <= 0)
+        else if (playerState == Pstate.jumping && rb.linearVelocity.y <= 0)
         {
             //Debug.Log("landed");
             //playerState = Pstate.standing;
@@ -347,18 +347,18 @@ public class PlayerMovementTest1 : MonoBehaviour
         Vector3 currentSpeed;
         if (inputDir != Vector3.zero)// will add more conditions soon
         {
-            currentSpeed = Vector3.MoveTowards(rb.velocity, inputDir.normalized * CurrMaxMoveSpeed, acceleration);
+            currentSpeed = Vector3.MoveTowards(rb.linearVelocity, inputDir.normalized * CurrMaxMoveSpeed, acceleration);
         }
         else
         {
-            currentSpeed = Vector3.MoveTowards(rb.velocity, Vector3.zero, deceleration);
+            currentSpeed = Vector3.MoveTowards(rb.linearVelocity, Vector3.zero, deceleration);
         }
         if (isClimbing)//go up and down if climbing ladder
         {
-            rb.velocity = new Vector3(0f, currentSpeed.y, 0f);
+            rb.linearVelocity = new Vector3(0f, currentSpeed.y, 0f);
             return;
         }
-        rb.velocity = new Vector3(currentSpeed.x, rb.velocity.y, currentSpeed.z);
+        rb.linearVelocity = new Vector3(currentSpeed.x, rb.linearVelocity.y, currentSpeed.z);
     }
 
 
@@ -370,23 +370,23 @@ public class PlayerMovementTest1 : MonoBehaviour
     {
         if (isGrounded)
         {
-            rb.drag = groundDrag;
+            rb.linearDamping = groundDrag;
         }
         else
         {
-            rb.drag = AirDrag;
+            rb.linearDamping = AirDrag;
         }
     }
 
     //speed control
     private void HSpeedControl()
     {
-        Vector3 flatVel = new Vector3(rb.velocity.x, 0f, rb.velocity.z);
+        Vector3 flatVel = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
         //limit  velocity if needed
         if (flatVel.magnitude > CurrMaxMoveSpeed)
         {
             Vector3 limitedVel = flatVel.normalized * CurrMaxMoveSpeed;
-            rb.velocity = new Vector3(limitedVel.x, rb.velocity.y, limitedVel.z);
+            rb.linearVelocity = new Vector3(limitedVel.x, rb.linearVelocity.y, limitedVel.z);
         }
     }
 
@@ -477,7 +477,7 @@ public class PlayerMovementTest1 : MonoBehaviour
         capsuleCollider.enabled = true;
         animator.SetBool("Hanging", isHanging);
         //reset y velocity to 0
-        rb.velocity = new Vector3(rb.velocity.x, 0f, rb.velocity.z);
+        rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
         //give jump force impulse
         rb.AddForce(transform.up * jumpForce, ForceMode.Impulse);
         //animator jump trigger
@@ -517,15 +517,15 @@ public class PlayerMovementTest1 : MonoBehaviour
     public float maxFallSpeed = 10f;
     private void VSpeedControl()
     {
-        Vector3 flatVel = new Vector3(0f, rb.velocity.y, 0f);
+        Vector3 flatVel = new Vector3(0f, rb.linearVelocity.y, 0f);
         if (flatVel.magnitude > maxFallSpeed)
         {
             Vector3 limitedVel = flatVel.normalized * maxFallSpeed;
-            rb.velocity = new Vector3(rb.velocity.x, limitedVel.y, rb.velocity.z);
+            rb.linearVelocity = new Vector3(rb.linearVelocity.x, limitedVel.y, rb.linearVelocity.z);
         }
-        else if (rb.velocity.y < 0)
+        else if (rb.linearVelocity.y < 0)
         {
-            rb.velocity += Vector3.up * Physics.gravity.y * downGravityforce * Time.deltaTime;
+            rb.linearVelocity += Vector3.up * Physics.gravity.y * downGravityforce * Time.deltaTime;
         }
     }
     #endregion
@@ -548,7 +548,7 @@ public class PlayerMovementTest1 : MonoBehaviour
     public Vector3 hangingPosition;
     void LedgeGrab()
     {
-        if (rb.velocity.y < 0 && !isHanging && !isClimbing)
+        if (rb.linearVelocity.y < 0 && !isHanging && !isClimbing)
         {
             RaycastHit downHit;
             LineDownStart = (playerObj.transform.position + Vector3.up * SlinePosDistance) + playerObj.transform.forward * lineFrwdDistance;
@@ -566,7 +566,7 @@ public class PlayerMovementTest1 : MonoBehaviour
                 {
                     //freeze player
                     rb.useGravity = false;
-                    rb.velocity = Vector3.zero;
+                    rb.linearVelocity = Vector3.zero;
                     //set hanging state
                     playerState = Pstate.hanging;
                     isHanging = true;
@@ -875,7 +875,7 @@ public class PlayerMovementTest1 : MonoBehaviour
         isClimbing = true;
         //gravity
         rb.useGravity = false;
-        rb.velocity = Vector3.zero;
+        rb.linearVelocity = Vector3.zero;
         //set last grab ladder direction //extra?
         this.lastGrabLadderDirection = lastGrabLadderDirection;
         //change grounded value

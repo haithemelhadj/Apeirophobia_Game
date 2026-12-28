@@ -115,7 +115,7 @@ public class PlayerJump : MonoBehaviour
         if (!playerManager.grounded && cyoteCoooldown < 0)
             leftExtraJumps--;        
         //reset y velocity to 0
-        playerManager.rb.velocity = new Vector3(playerManager.rb.velocity.x, 0f, playerManager.rb.velocity.z);
+        playerManager.rb.linearVelocity = new Vector3(playerManager.rb.linearVelocity.x, 0f, playerManager.rb.linearVelocity.z);
         //give jump force impulse
         playerManager.rb.AddForce(transform.up * jumpForce, ForceMode.Impulse);
         //reset cyote time
@@ -129,9 +129,9 @@ public class PlayerJump : MonoBehaviour
     {
         //handle drag
         if (playerManager.grounded)
-            playerManager.rb.drag = groundDrag;
+            playerManager.rb.linearDamping = groundDrag;
         else
-            playerManager.rb.drag = 0;
+            playerManager.rb.linearDamping = 0;
     }
     private void DoubleJump()
     {
@@ -144,7 +144,7 @@ public class PlayerJump : MonoBehaviour
         {
             // early fall + faster fall
             // if player is moving down or jump button released early, apply extra gravity
-            if ((playerManager.rb.velocity.y > 0 && !Input.GetKey(playerManager.jumpKey)) || playerManager.rb.velocity.y < 0) 
+            if ((playerManager.rb.linearVelocity.y > 0 && !Input.GetKey(playerManager.jumpKey)) || playerManager.rb.linearVelocity.y < 0) 
             {
                 //apply extra gravity to fall faster
                 playerManager.rb.AddForce(downGravityforce * Vector3.down, ForceMode.VelocityChange);
@@ -154,9 +154,9 @@ public class PlayerJump : MonoBehaviour
     private void FallClamp()
     {
         //clamp falling speed
-        if (playerManager.rb.velocity.y < 0)
+        if (playerManager.rb.linearVelocity.y < 0)
         {
-            playerManager.rb.velocity = new Vector3(playerManager.rb.velocity.x, Mathf.Max(playerManager.rb.velocity.y, -maxFallSpeed), playerManager.rb.velocity.z);
+            playerManager.rb.linearVelocity = new Vector3(playerManager.rb.linearVelocity.x, Mathf.Max(playerManager.rb.linearVelocity.y, -maxFallSpeed), playerManager.rb.linearVelocity.z);
             isFalling = true;
         }
         else
@@ -191,7 +191,7 @@ public class PlayerJump : MonoBehaviour
     public Vector3 LineDownEnd;
     void LedgeGrab()
     {
-        if (playerManager.rb.velocity.y < 0 && !playerManager.isHanging && !playerManager.isUnder)
+        if (playerManager.rb.linearVelocity.y < 0 && !playerManager.isHanging && !playerManager.isUnder)
         {
             RaycastHit downHit;
             LineDownStart = (transform.position + Vector3.up * 1.5f) + transform.forward;
@@ -209,7 +209,7 @@ public class PlayerJump : MonoBehaviour
                 {
                     //freeze player
                     playerManager.rb.useGravity = false;
-                    playerManager.rb.velocity = Vector3.zero;
+                    playerManager.rb.linearVelocity = Vector3.zero;
                     //set hanging state
                     playerManager.isHanging = true;
                     //reset jump conditions

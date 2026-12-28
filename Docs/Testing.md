@@ -1,0 +1,38 @@
+# Local verification
+
+Run commands from the directory containing Assets, Packages and ProjectSettings. Open the project in its recorded Unity version first. The CLI must report this project as ready.
+
+```powershell
+unity status --project-path .
+unity command console status
+unity command script recompile
+unity command script recompile_status
+unity command console status
+```
+
+Wait for completed or up_to_date. Require compilationFailed false. Capture the initial cursor before Play Mode and use `unity command console get -- --since <cursor> --level error` to isolate new problems. A clean compile alone does not validate the scenes.
+
+## Regression checklist
+
+| Surface | Expected behavior |
+| --- | --- |
+| Main menu | Observe the title video, click Play to load Aziz Scene and check the Settings return path. |
+| Player | Move relative to the camera and jump from the ground. Record the behavior of early and late presses without assuming a grace window. |
+| Interactions | Crouch under a low obstacle, push, release, collect and climb a ladder. Check exit states and animation. |
+| Library | Compare a player behind a wall with one in front of it. The guard should lose sight, investigate, then resume patrol. |
+| Chase | Allow the opening reveal. Move after control returns, get caught and retry twice. Check camera, speed, gravity and boss position. |
+| Pause | Pause during movement, resume and return to menu. No actions should leak into a paused game. Start another chapter after death. |
+| Progression | Complete all three levels in order, reach credits and return to the menu. |
+
+## Windows build
+
+Use the enabled scenes in ProjectSettings/EditorBuildSettings.asset. With the Windows target active run `unity command build run -- --confirm true --output-path Builds/Restored/Apeirophobia.exe`. Poll `unity command build status` until completed. Check the result, executable, data directory and player log. Test from a clean launch outside the editor before sharing. Keep build output local.
+
+## Restoration check on Unity 6000.3.24f1
+
+The restored Windows x64 build completed with zero errors and two CS0162 warnings. The local executable is `Builds/Restored/Apeirophobia.exe`. Keep its runtime folders and DLLs beside it. Unity Pipeline 1.2.0 connected to the editor. The player was built without the Pipeline runtime.
+
+- **Editor** — MainMenu opened Settings and returned. The Play action loaded Aziz Scene. Library, Runner Scene and Credits were loaded directly for smoke testing. All three gameplay scenes had a grounded player, an active camera and a guard on the NavMesh. Runner Scene registered lvl3Entrance. Capture opened the loss menu and returning to MainMenu restored the time scale and cleared gameOver. No console errors occurred during this pass.
+- **Standalone** — A 24-second local launch initialized graphics, input, physics and video, with no logged exceptions or errors. The process was closed after the check. The entire game was not played through.
+- **Known warnings** — `PlayerMovementTest1.cs` has existing unconditional returns in CameraSystem and LedgeClimb. The controller was preserved. Windows video playback reported timestamp adjustment for the opening video and a possible color shift in the credits. Check video timing and color visually before a release.
+- **Still unverified** — completing the puzzles and traversal in order, all checkpoint retries, the full escape, and the ending reached through natural play.

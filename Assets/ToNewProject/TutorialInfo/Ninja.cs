@@ -27,7 +27,7 @@ public class Ninja : MonoBehaviour
     {
         horizontalInput = Input.GetAxis("Horizontal");
 
-        rb.velocity = new Vector2(horizontalInput * speed, rb.velocity.y);
+        rb.linearVelocity = new Vector2(horizontalInput * speed, rb.linearVelocity.y);
 
         if (horizontalInput < 0)
         {
@@ -57,11 +57,11 @@ public class Ninja : MonoBehaviour
             if (Input.GetKeyDown(KeyCode.UpArrow) && IsGrounded())
             {
                 Jump();
-                rb.velocity = new Vector2(horizontalInput * speed, rb.velocity.y);
+                rb.linearVelocity = new Vector2(horizontalInput * speed, rb.linearVelocity.y);
                 if (wall() && !IsGrounded())
                 {
                     rb.gravityScale = 0; // disabling gravity and allowing l plqyer chyeb3ed al hyt maghir mayty7
-                    rb.velocity = Vector2.zero; // on the y axis mayaamel hatta state okhra o hatta move
+                    rb.linearVelocity = Vector2.zero; // on the y axis mayaamel hatta state okhra o hatta move
                 }
                 else
                 {
@@ -78,7 +78,7 @@ public class Ninja : MonoBehaviour
     private void Jump()
     {
         Debug.Log("Jumping");
-        rb.velocity = new Vector2(rb.velocity.x, speed);
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x, speed);
         isGrounded = false;
         transform.Translate(new Vector3(0, 0.5f, 0));
     }

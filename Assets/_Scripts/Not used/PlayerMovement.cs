@@ -257,12 +257,12 @@ public class PlayerMovement : MonoBehaviour
     //limit player speed to never go over what is set in moveSpeed
     private void speedControl()
     {
-        Vector3 flatVel = new Vector3(playerManager.rb.velocity.x, 0f, playerManager.rb.velocity.z);
+        Vector3 flatVel = new Vector3(playerManager.rb.linearVelocity.x, 0f, playerManager.rb.linearVelocity.z);
         //limit  velocity if needed
         if (flatVel.magnitude > moveSpeed)
         {
             Vector3 limitedVel = flatVel.normalized * moveSpeed;
-            playerManager.rb.velocity = new Vector3(limitedVel.x, playerManager.rb.velocity.y, limitedVel.z);
+            playerManager.rb.linearVelocity = new Vector3(limitedVel.x, playerManager.rb.linearVelocity.y, limitedVel.z);
         }
     }
     #endregion

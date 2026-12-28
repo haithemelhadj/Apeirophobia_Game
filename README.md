@@ -30,7 +30,7 @@ Navigate dream-like environments filled with puzzles, platforming challenges and
 
 ## Design and implementation
 
-**Forgiving movement:** input buffering, coyote time and variable jump height help the controller respond to player intent.
+**Movement** uses a Rigidbody, camera-relative input, a ground check and separate states for jumping, crouching, pushing, hanging and climbing. The repository includes different generations of jump logic. The active controller does not implement every jump feature explored during development.
 
 **Readable detection:** a raycast-based dynamic mesh visualizes enemy field of view. The raycast count does not automatically adapt to hardware performance.
 
@@ -43,15 +43,21 @@ Navigate dream-like environments filled with puzzles, platforming challenges and
 ## Open the Unity project
 
 1. Clone this repository.
-2. Install **Unity 2022.3.18f1**, the version recorded in `ProjectSettings/ProjectVersion.txt`.
+2. Use **Unity 6000.3.24f1** for this restored working copy. The pre-upgrade revision `3132609` used Unity 2022.3.18f1.
 3. Add the repository root in Unity Hub and allow packages and assets to import.
-4. Check the scenes listed in Build Settings when exploring the project. For the playable version, use the itch.io download above.
+4. Open `Assets/_Scenes/Ui/MainMenu.unity`, enter Play Mode and click Play. The public itch.io link above is the original release.
+5. For optional local automation, run `unity status --project-path .` in the repository root. Unity Pipeline 1.2.0 is included in the package manifest.
 
 `Assets/` contains the game content and scripts, `Packages/` records package dependencies, and `ProjectSettings/` contains the Unity project configuration. Preserve asset `.meta` files when moving or editing project content.
 
-## Status and next steps
+## Restoration
 
-This repository preserves the academic project. A fresh build has not been validated as part of this documentation update. Areas I would revisit include earlier performance profiling and more systematic testing of AI transitions and movement edge cases.
+This working copy preserves the original story, levels, controls and menus. The Unity 6 migration and the future design review are separate steps.
+
+- [Architecture and migration notes](Docs/Architecture.md)
+- [How to verify the project](Docs/Testing.md)
+- [Design review notes](Docs/Rework.md)
+- [Local agent instructions](AGENTS.md)
 
 ## Screenshots
 

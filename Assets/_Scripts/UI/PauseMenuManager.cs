@@ -39,13 +39,13 @@ public class PauseMenuManager : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
         Time.timeScale = 1f;
-        //Debug.Log("before :" + playerRef.transform.position);
+        if (!playerRef || !checkpoint) { Restart(); return; }
         playerRef.transform.position = checkpoint.position;
         playerRef.transform.rotation = checkpoint.rotation;
         //Debug.Log("after :"+playerRef.transform.position);
         PauseMenu.SetActive(false);
         PlayerMovementTest1.gameOver = false;
-        if (Boss.GetComponent<AiAgentTry3>().isInLevelThree)
+        if (Boss && BossStartPos && Boss.TryGetComponent(out AiAgentTry3 agent) && agent.isInLevelThree)
         {
             Boss.transform.position = BossStartPos.position;
             Boss.transform.rotation = BossStartPos.rotation;
@@ -79,6 +79,7 @@ public class PauseMenuManager : MonoBehaviour
     public void MainMenu()
     {
         Time.timeScale = 1f;
+        PlayerMovementTest1.gameOver = false;
         SceneManager.LoadScene("MainMenu");
     }
     public void Quit()
