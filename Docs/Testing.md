@@ -12,6 +12,15 @@ unity command console status
 
 Wait for completed or up_to_date. Require compilationFailed false. Capture the initial cursor before Play Mode and use `unity command console get -- --since <cursor> --level error` to isolate new problems. A clean compile alone does not validate the scenes.
 
+## Roll Call playthrough
+
+1. Open `Assets/_Scenes/Gameplay/RollCall.unity`. Check both camera modes, and approach and leave the clock. Its ticks should fade with Theo’s distance.
+2. Complete the trunk and letter sequence. Bring the bird to the empty bed, wait for both knocks, cross the threshold and answer roll call after the silence.
+3. Walk into the library. Check that the borrowing card opens and closes with E. The card is optional. Pick up the book marked by red thread.
+4. Stand under the sweep until caught. Confirm Theo returns to the reserved shelf with the book. Crouch under the next sweep and continue to the reading table.
+5. Try the doors before reading. Return to the table, open the book and read the right page. Watch for the empty chair and turning page. Leave through the far end and use R to restart.
+6. Confirm the library is hidden again. Check the Unity console for new errors.
+
 ## Regression checklist
 
 | Surface | Expected behavior |

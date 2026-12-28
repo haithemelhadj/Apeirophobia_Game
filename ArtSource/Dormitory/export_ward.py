@@ -12,7 +12,7 @@ from pathlib import Path
 if not bpy.app.background or Path(bpy.data.filepath).name != "WardWorkshop.blend":
     raise RuntimeError("Open WardWorkshop.blend in background mode")
 scene = bpy.context.scene
-out = Path(__file__).resolve().parents[2] / "Assets/_Scenes/Gameplay/RollCallArt/Ward"
+out = Path(__file__).resolve().parents[2] / "Assets/Art/RollCall/Ward"
 if not out.is_dir() or len(scene.objects) < 18:
     raise RuntimeError("Check the workshop scene and Unity destination before export")
 for o in scene.objects:

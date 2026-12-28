@@ -6,6 +6,14 @@ A dark-themed 3D puzzle platformer built in Unity. Explore fractured memories an
 
 ![Apeirophobia level three](Level3.png)
 
+## Play the rework
+
+On `ReworkedApeirophobia`, open [RollCall.unity](Assets/_Scenes/Gameplay/RollCall.unity) in Unity 6000.3.24f1 and press Play. The dormitory and library form a continuous chapter. The original menu and build order still launch the graduation project.
+
+Use **WASD** to walk, **Shift** to run, **C** to crouch and **E** to interact. Hold **F** to push and use **Space** to climb. **Q** looks back, **N** revisits the letter, **Tab** switches camera and **R** restarts the chapter.
+
+See the [project map](Docs/Architecture.md) and [Play Mode checklist](Docs/Testing.md) for the current work.
+
 ## My contribution
 
 I worked on game design and gameplay programming in a three-person academic team.
@@ -52,12 +60,11 @@ Navigate dream-like environments filled with puzzles, platforming challenges and
 
 ## Restoration
 
-This working copy preserves the original story, levels, controls and menus. The Unity 6 migration and the future design review are separate steps.
+The original story, levels, controls and menus are available through the original scene flow.
 
 - [Architecture and migration notes](Docs/Architecture.md)
 - [How to verify the project](Docs/Testing.md)
 - [Design review notes](Docs/Rework.md)
-- [Local agent instructions](AGENTS.md)
 
 ## Screenshots
 

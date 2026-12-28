@@ -1,6 +1,21 @@
 # Runtime map
 
-## Scene flow
+## Roll Call
+
+Open `Assets/_Scenes/Gameplay/RollCall.unity` directly. Its authored roots separate camera and lighting, Theo, the repeatable dormitory, puzzle objects and the library. During play, the two adjacent dormitory copies keep the doorways continuous. Answering roll call reveals the reading room in the next bay.
+
+| Location | Contents |
+| --- | --- |
+| `Assets/_Scripts/RollCall` | RollCall coordinates TheoMotor, TheoCamera, TheoGait, TheoContact, PaperSignal and LibraryThreshold |
+| `Assets/Art/RollCall` | Dormitory surfaces, daybreak and the Ward models, including the library and inspection lamp |
+| `Assets/Character/NightPorter`, `Assets/Character/TheoLocomotion` | Theo and movement assets |
+| `Assets/Audio/RollCall` | Chapter audio |
+| `ArtSource/Dormitory` | Blender sources and export scripts outside Unity's import tree |
+| `Assets/Legacy` | Original environment art, models, materials, timelines and UI |
+| `Assets/_Scripts/Legacy` | Previously loose gameplay and menu scripts |
+| `Assets/Settings/Rendering` | Render pipeline assets, renderer and volume profile |
+
+## Original scene flow
 
 | Build index | Scene in Assets/_Scenes | Purpose |
 | --- | --- | --- |
@@ -11,7 +26,7 @@
 | 4 | Ui/Credits | Team credits |
 | 5 | Ui/settings | Legacy settings |
 
-`Assets/level2gate.cs` names Library directly. `Assets/GoNextScene.cs` advances one build index on player contact. AnotherMainMenu is disabled. Check the active build profile when changing any transitions.
+`Assets/_Scripts/Legacy/level2gate.cs` names Library directly. `Assets/_Scripts/Legacy/GoNextScene.cs` advances one build index on player contact. AnotherMainMenu is disabled. Check the active build profile when changing any transitions.
 
 ## Runtime dependencies
 
