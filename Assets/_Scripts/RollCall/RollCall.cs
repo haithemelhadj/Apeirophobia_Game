@@ -12,6 +12,7 @@ namespace Apeirophobia.RollCall
         public Camera view;
         public Animator theo;
         public Font lettering;
+        public LibraryThreshold library;
         [Min(8)] public float length = 18f;
 
         public int Pass { get; private set; }
@@ -32,7 +33,7 @@ namespace Apeirophobia.RollCall
         int clockBeat;
         System.Random mechanism;
         Vector3 spawn;
-        float startTime, finishTime, clockTime;
+        float startTime, clockTime, finishTime;
         bool heardClock, emptyNeighbours;
         GUIStyle title, text;
 
@@ -60,12 +61,14 @@ namespace Apeirophobia.RollCall
             clockSound.dopplerLevel = 0;
             clockSound.minDistance = 18f;
             clockSound.outputAudioMixerGroup = sounds.outputAudioMixerGroup;
+            library.Initialize(lettering, signal.rustle, theo);
             ResetRun();
             SetView();
         }
 
         void SetView()
         {
+            library.SetView(orbit.SideView);
             room.SetSideView(orbit.SideView);
             before.SetSideView(orbit.SideView);
             after.SetSideView(orbit.SideView);
@@ -77,10 +80,12 @@ namespace Apeirophobia.RollCall
             Answered = Finished = false;
             heardClock = emptyNeighbours = false;
             sounds.Stop();
+            library.ResetAisle(after);
             signal.Restart();
             if (contact) contact.ResetProps();
             movement.ResetPose();
             orbit.ResetView();
+            SetView();
             clockTime = 0;
             clockSound.Stop();
             clockBeat = 0;
@@ -105,6 +110,7 @@ namespace Apeirophobia.RollCall
             before.Show(current, false);
             room.Show(current, Answered);
             after.Show(current, false);
+            if (Answered) library.Open(after);
         }
 
         void Update()
@@ -119,6 +125,7 @@ namespace Apeirophobia.RollCall
             var keys = Keyboard.current;
             if (keys != null && keys.rKey.wasPressedThisFrame) ResetRun();
             if (Finished) return;
+            if (library.Inspect(keys)) return;
             float dt = Time.deltaTime;
             signal.Tick(dt);
             AdvanceClock(dt);
@@ -148,7 +155,17 @@ namespace Apeirophobia.RollCall
                 Answered = true;
                 ShowRoom();
             }
-            if (Answered) room.Daybreak(signal.Daylight);
+            if (Answered)
+            {
+                room.Daybreak(signal.Daylight);
+                if (library.Watch(transform.position, movement.CrouchAmount, dt))
+                {
+                    movement.ResetPose();
+                    MoveOrigin(new Vector3(0,.02f,library.shelf.position.z+.57f));
+                    gait.Hesitate();
+                }
+                if (library.Returning || library.Walk(transform,keys,contact,!acting && !crouch && movement.CrouchAmount == 0)) return;
+            }
             if (acting)
             {
                 return;
@@ -164,9 +181,7 @@ namespace Apeirophobia.RollCall
                 int direction = localZ >= length ? 1 : -1;
                 if (Answered && direction == 1)
                 {
-                    Finished = true;
-                    finishTime = Time.time;
-                    Cursor.lockState = CursorLockMode.None;
+                    if (library.ReachStacks(transform)) { Finished = true; finishTime = Time.time; Cursor.lockState = CursorLockMode.None; }
                     return;
                 }
                 Pass += direction;
@@ -223,7 +238,7 @@ namespace Apeirophobia.RollCall
 
         void LateUpdate()
         {
-            if (!Finished && !signal.Reading && orbit && movement) orbit.Follow(movement, Time.deltaTime,
+            if (!library.Reading && !signal.Reading && orbit && movement) orbit.Follow(movement, Time.deltaTime,
                 signal.ListenWeight, signal.LookForFriend, contact.AnswerFocus);
             if (contact && contact.enabled) contact.UpdateVisibility(view, Time.deltaTime);
         }
@@ -255,13 +270,17 @@ namespace Apeirophobia.RollCall
 
             if (Finished)
             {
-                float fade = Mathf.Clamp01(Time.time - finishTime);
-                GUI.color = new Color(0.03f,0.038f,0.05f,fade);
-                GUI.DrawTexture(new Rect(0,0,w,h), Texture2D.whiteTexture);
-                GUI.color = Color.white;
                 float since = Time.time - finishTime;
-                Caption(.46f, "“We’ll answer together.”", title, Mathf.SmoothStep(0, 1, (since - .92f) / 1.2f));
-                Caption(.61f, "R    Play again", text, Mathf.Clamp01(since - 3.4f));
+                GUI.color = new Color(.012f,.018f,.022f,Mathf.Clamp01(since));
+                GUI.DrawTexture(new Rect(0,0,w,h),Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                Caption(.46f,"“We’ll answer together.”",title,Mathf.Clamp01(since-1));
+                Caption(.61f,"R    Play again",text,Mathf.Clamp01(since-3));
+                return;
+            }
+            if (library.Reading)
+            {
+                library.DrawSlip(w, h);
             }
             else if (signal.Reading)
             {
@@ -271,20 +290,22 @@ namespace Apeirophobia.RollCall
             {
                 // Let the door shadow pass over him without taking control of his walk.
                 float shade = signal.Arrival;
-                if (signal.NextRoomEmpty)
+                if (!Answered && signal.NextRoomEmpty)
                 {
                     float z = transform.position.z - room.transform.position.z;
                     shade = Mathf.SmoothStep(1, 0, Mathf.Min(z, length - z) / 1.05f);
                 }
+                shade = Mathf.Max(shade,library.Darkness * 2.1f);
                 if (shade > 0)
                 {
                     GUI.color = new Color(.018f, .027f, .041f, shade * .48f);
                     GUI.DrawTexture(new Rect(0, 0, w, h), Texture2D.whiteTexture);
                     GUI.color = Color.white;
                 }
-                string line = signal.Thought;
+                bool inStacks = Answered && transform.position.z >= room.transform.position.z + length;
+                string line = inStacks ? library.Memory : signal.Thought;
                 if (line != null) Caption(.13f, line, text, 1);
-                string instruction = contact.Prompt ?? signal.Prompt ?? signal.Hint();
+                string instruction = inStacks ? library.Prompt : contact.Prompt ?? signal.Prompt ?? signal.Hint();
                 if (!string.IsNullOrEmpty(instruction))
                     Caption(.89f, instruction, text, 1);
                 if (age < 7 && signal.Stage == PaperSignal.Chapter.Sealed && instruction == null && line == null)

@@ -1,0 +1,258 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Apeirophobia.RollCall
+{
+    // The clock end of the dormitory opens into the stacks in the same world.
+    public sealed class LibraryThreshold : MonoBehaviour
+    {
+        public GameObject aisle;
+        public Transform desk, shelf, table, end;
+        public Transform book, lamp, emptyChair, leaf;
+        public GameObject spread;
+        public Light search, readingLamp, threadLight;
+        public Renderer beam;
+        public Renderer[] foreground;
+        public AudioClip catchSound;
+        public enum Chapter { OnShelf, Carrying, Open, Read }
+        public Chapter Stage { get; private set; }
+        public bool Reading { get; private set; }
+        public bool Returning { get; private set; }
+        public string Prompt { get; private set; }
+        public string Memory => Time.time < until ? memory : null;
+        public float Exposure { get; private set; }
+        public float Darkness => Returning ? Mathf.Clamp01(1.6f - (Time.time-caughtAt)*1.9f) : 0;
+
+        enum Interaction { None, Card, Collect, Place, Page }
+        Interaction reaching;
+        Transform chest, hand;
+        Vector3 bookHome, chairHome, from;
+        Quaternion closed;
+        FoldedLetter slip;
+        AudioSource sounds;
+        AudioClip rustle;
+        bool noticed, checkedCard, warned, otherPage;
+        string memory;
+        float until, caughtAt, movedAt, phase, readAt, lightStrength;
+
+        public void Initialize(Font lettering, AudioClip paperSound, Animator model)
+        {
+            slip = new FoldedLetter(lettering,true);
+            sounds = gameObject.AddComponent<AudioSource>();
+            sounds.playOnAwake = false;
+            rustle = paperSound;
+            hand = model.GetBoneTransform(HumanBodyBones.RightHand);
+            chest = model.GetBoneTransform(HumanBodyBones.Chest);
+            bookHome = book.position;
+            closed = book.rotation;
+            chairHome = emptyChair.position;
+            lightStrength = readingLamp.intensity;
+        }
+
+        public void SetView(bool side)
+        {
+            foreach (var item in foreground) item.forceRenderingOff=side;
+        }
+
+        public void ResetAisle(DormitoryPass next)
+        {
+            next.theoBed.parent.gameObject.SetActive(true);
+            next.paperBirds.gameObject.SetActive(true);
+            aisle.SetActive(false);
+            Reading = noticed = checkedCard = warned = otherPage = Returning = false;
+            Stage = Chapter.OnShelf;
+            reaching = Interaction.None;
+            Prompt = null;
+            until = Exposure = phase = 0;
+            book.SetPositionAndRotation(bookHome, closed);
+            book.gameObject.SetActive(true);
+            spread.SetActive(false);
+            leaf.localRotation = Quaternion.identity;
+            emptyChair.position = chairHome;
+            readingLamp.intensity = lightStrength;
+            threadLight.enabled = beam.enabled = true;
+            sounds.Stop();
+        }
+
+        public void Open(DormitoryPass next)
+        {
+            next.theoBed.parent.gameObject.SetActive(false);
+            next.waitingChair.SetActive(false);
+            next.abandonedShoes.SetActive(false);
+            next.paperBirds.gameObject.SetActive(false);
+            aisle.SetActive(true);
+        }
+
+        void Say(string line, float seconds = 3.3f)
+        {
+            memory = line;
+            until = Time.time + seconds;
+        }
+
+        public bool Inspect(Keyboard keys)
+        {
+            if (!Reading) return false;
+            if (keys != null && (keys.eKey.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame))
+            {
+                Reading = false;
+                checkedCard = true;
+                sounds.PlayOneShot(rustle,.43f);
+                if (Stage == Chapter.OnShelf) Say("We kept our place with my red thread.");
+            }
+            return true;
+        }
+
+        // A crouched child slips below the sweep. A player can also wait for it to pass.
+        public bool Watch(Vector3 pos, float crouch, float dt)
+        {
+            if (Returning)
+            {
+                if (Time.time-caughtAt < .86f) return false;
+                Returning = false;
+                Say("Under the light. Stay low.");
+            }
+            phase += dt;
+            float x = Mathf.Sin(phase * .76f) * 3.1f;
+            var spot = lamp.position + new Vector3(x,-lamp.position.y,.51f*Mathf.Cos(phase*.76f));
+            lamp.rotation = Quaternion.FromToRotation(Vector3.down, spot-lamp.position);
+            beam.enabled = Stage != Chapter.Read;
+            float z = pos.z - lamp.position.z;
+            if (!warned && z > -2.5f)
+            {
+                warned = true;
+                Say("We used to duck when it looked this way.");
+            }
+            bool seen = Stage != Chapter.Read && crouch < .52f &&
+                Vector2.Distance(new Vector2(pos.x,pos.z),new Vector2(spot.x,spot.z)) < 1.11f;
+            Exposure = Mathf.MoveTowards(Exposure, seen ? 1 : 0, dt*(seen ? 1.55f : 1.9f));
+            search.color = Color.Lerp(new Color(1,.81f,.52f),new Color(1,.12f,.045f),Exposure);
+            search.intensity = Stage == Chapter.Read ? 0 : 19 + 13 * Exposure;
+            if (Exposure < 1) return false;
+            sounds.PlayOneShot(catchSound,.44f);
+            Exposure = 0;
+            Returning = true;
+            caughtAt = Time.time;
+            return true;
+        }
+
+        public bool Walk(Transform player, Keyboard keys, TheoContact hands, bool available)
+        {
+            Prompt = null;
+            Vector3 pos = player.position;
+            if (!noticed && pos.z > desk.position.z-3.7f)
+            {
+                noticed = true;
+                Say("“We’ll answer together.”",2.45f);
+                sounds.PlayOneShot(rustle,.32f);
+            }
+            if (reaching != Interaction.None && !hands.Busy)
+            {
+                FinishReach();
+                return true;
+            }
+            if (!available || hands.Busy || Returning) return false;
+            bool Near(Transform point) => Mathf.Abs(pos.z-point.position.z)<1.06f &&
+                pos.x-point.position.x > -.12f && pos.x-point.position.x < 1.93f;
+            Interaction action = Interaction.None;
+            Transform target = null;
+            if (Near(desk))
+            {
+                Prompt = checkedCard ? "E    Read again" : "E    Check the borrowing card";
+                target = desk;
+                action = Interaction.Card;
+            }
+            else if (Stage == Chapter.OnShelf && Near(shelf))
+            {
+                Prompt = "E    Take the book with the red thread";
+                target = shelf;
+                action = Interaction.Collect;
+            }
+            else if (Near(table))
+            {
+                target = table;
+                if (Stage == Chapter.OnShelf) Prompt = "Two chairs. Where’s our book?";
+                else if (Stage == Chapter.Carrying)
+                {
+                    Prompt = "E    Open The Nightingale";
+                    action = Interaction.Place;
+                }
+                else if (Stage == Chapter.Open && Time.time >= until)
+                {
+                    Prompt = "E    Read the right page";
+                    action = Interaction.Page;
+                }
+            }
+            else if (Mathf.Abs(pos.z-lamp.position.z)<2.38f && Stage!=Chapter.Read)
+                Prompt = "C    Stay low";
+            else if (!checkedCard && Mathf.Abs(pos.z-desk.position.z)<1.1f) Prompt = "A card under the lamp.";
+            if (Stage==Chapter.Read && otherPage && Time.time>until) Prompt = "Through the doors.";
+            if (pos.z > end.position.z-1.28f && Stage!=Chapter.Read)
+                Prompt = Stage == Chapter.OnShelf ? "The overdue book is still on the shelf." : "The table is set for two.";
+            if (action==Interaction.None || keys==null || !keys.eKey.wasPressedThisFrame) return false;
+            reaching=action;
+            hands.StartBed(target.position,false);
+            return true;
+        }
+
+        void FinishReach()
+        {
+            sounds.PlayOneShot(rustle,.6f);
+            switch(reaching)
+            {
+                case Interaction.Card:
+                    Reading = true;
+                    until = 0;
+                    break;
+                case Interaction.Collect:
+                    Stage = Chapter.Carrying;
+                    threadLight.enabled = false;
+                    from = book.position;
+                    movedAt = Time.time;
+                    Say("You always saved me the right page.");
+                    break;
+                case Interaction.Place:
+                    Stage = Chapter.Open;
+                    book.gameObject.SetActive(false);
+                    spread.SetActive(true);
+                    Say("“Once, a little bird sang for the emperor…”",3f);
+                    break;
+                case Interaction.Page:
+                    Stage = Chapter.Read;
+                    readAt = Time.time;
+                    Say("“…but it only sang when it was free.”",3.1f);
+                    break;
+            }
+            reaching = Interaction.None;
+        }
+
+        void LateUpdate()
+        {
+            if (!aisle.activeSelf) return;
+            if (Stage == Chapter.Carrying)
+            {
+                float t = Mathf.SmoothStep(0,1,(Time.time-movedAt)/.48f);
+                Vector3 carry = chest.position + chest.rotation * new Vector3(.102f,-.061f,.115f);
+                Vector3 target = reaching == Interaction.Place ? hand.position : carry;
+                book.position = Vector3.Lerp(from,target,t) + Vector3.up * (.085f*Mathf.Sin(t*Mathf.PI));
+                book.rotation = Quaternion.Slerp(closed,chest.rotation*Quaternion.Euler(83,12,-8),t);
+            }
+            if (Stage != Chapter.Read) return;
+            float age = Time.time-readAt;
+            float slide = Mathf.SmoothStep(0,1,(age-1.6f)/1.2f);
+            emptyChair.position = chairHome + Vector3.forward * (.28f*slide);
+            readingLamp.intensity = lightStrength * (1 + .62f*slide);
+            leaf.localRotation = Quaternion.Euler(-178 * Mathf.SmoothStep(0,1,(age-3.18f)/1.12f),0,0);
+            if (!otherPage && age > 3.18f)
+            {
+                otherPage = true;
+                sounds.PlayOneShot(rustle,.42f);
+                Say("“Your turn, Theo.”", 2.6f);
+            }
+        }
+
+        public bool ReachStacks(Transform player) => Stage == Chapter.Read && otherPage &&
+            player.position.z > end.position.z && Time.time > until;
+        public void DrawSlip(float width,float height) => slip.Draw(width,height);
+        void OnDestroy() => slip?.Dispose();
+    }
+}
