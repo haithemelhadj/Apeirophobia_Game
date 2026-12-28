@@ -101,7 +101,7 @@ namespace Apeirophobia.RollCall
             paper.Apply(true,true);
         }
 
-        public void Draw(float w, float h)
+        public void Draw(float w, float h, bool returned = false)
         {
             ink ??= new GUIStyle {font=hand, fontSize=39, alignment=TextAnchor.MiddleLeft};
             hint ??= new GUIStyle {font=hand, fontSize=28, alignment=TextAnchor.MiddleCenter};
@@ -127,10 +127,10 @@ namespace Apeirophobia.RollCall
                 Write("021",3,118); Write("Theo Schulz",3,262); Write("12 Nov.",3,626);
                 Write("023",4,118);
                 ink.normal.textColor=new Color(.49f,.117f,.058f);
-                Write("Overdue",4,626);
+                Write(returned ? "12 Nov." : "Overdue",4,626);
                 ink.fontSize=39;
-                Write("I’ll read the left page.",6);
-                Write("You read the right.",7);
+                Write(returned ? "I heard you this time." : "I’ll read the left page.",6);
+                if (!returned) Write("You read the right.",7);
             }
             else
             {

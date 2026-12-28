@@ -20,6 +20,8 @@ namespace Apeirophobia.RollCall
         PaperSignal signal;
         Vector3 bedTarget;
         bool touched, catching;
+        System.Action onContact;
+        Vector3 stepAway;
         public float AnswerFocus
         {
             get
@@ -94,6 +96,7 @@ namespace Apeirophobia.RollCall
 
         public void ResetProps()
         {
+            onContact = null;
             trunk.transform.position = home;
             latch.localPosition = latchHome;
             drawer.localPosition = drawerHome;
@@ -170,8 +173,12 @@ namespace Apeirophobia.RollCall
             return action != Action.None;
         }
 
-        public void StartBed(Vector3 target, bool answer)
+        public void StartBed(Vector3 target, bool answer) => StartReach(target, signal.TouchBed, answer);
+
+        public void StartReach(Vector3 target, System.Action contact = null, bool answer = false, Vector3 stepBack = default)
         {
+            onContact = contact;
+            stepAway = stepBack;
             Begin(answer ? Action.Answer : Action.Bed, reach, 1);
             bedTarget = target;
             heading = answer ? -35 : -90;
@@ -224,12 +231,21 @@ namespace Apeirophobia.RollCall
                 RaiseHand(seconds, dt);
                 return;
             }
+            // Follow the withdrawal with a footstep so a reach into a recess
+            // returns Theo to the aisle before the player steers him again.
+            if (action == Action.Bed && stepAway != Vector3.zero && seconds >= clip.length)
+            {
+                float step = Ease(seconds - clip.length, 0, .54f);
+                motor.FollowContact(mark + stepAway * step, heading + 30 * step, dt, true);
+                if (step >= 1) Finish();
+                return;
+            }
             float t = Mathf.Clamp01(seconds / clip.length);
             float weight = Ease(t, 0, .13f) * (1 - Ease(t, .86f, 1));
             Vector3 target = mark;
             float phase = t, grip = 0, spread = 0, fold = 0;
             Vector3 anchor = Vector3.zero;
-            bool complete = t >= 1;
+            bool complete = t >= 1 && (action != Action.Bed || stepAway == Vector3.zero);
             switch (action)
             {
                 case Action.Bed:
@@ -243,7 +259,8 @@ namespace Apeirophobia.RollCall
                     if (!touched && t >= .5f)
                     {
                         touched = true;
-                        signal.TouchBed();
+                        onContact?.Invoke();
+                        onContact = null;
                     }
                     break;
                 case Action.Unlatch:

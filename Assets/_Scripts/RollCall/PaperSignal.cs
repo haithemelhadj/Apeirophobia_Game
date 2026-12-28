@@ -47,8 +47,8 @@ namespace Apeirophobia.RollCall
         public bool HoldClock => Room == 2 || (Stage == Chapter.Replied && ReplyAge < SecondKnock + 1.05f);
         public float Arrival => Stage == Chapter.Alone ? Mathf.SmoothStep(1, 0, (Time.time - enteredAt) / 1.45f) : 0;
         float WaitAge => Time.time - waitedAt;
-        const float MissingBeat = SecondKnock - FirstKnock;
-        bool Listening => Stage == Chapter.Waiting && WaitAge < MissingBeat + 1.35f;
+        public const float KnockInterval = SecondKnock - FirstKnock;
+        bool Listening => Stage == Chapter.Waiting && WaitAge < KnockInterval + 1.35f;
         public float LookForFriend => Stage == Chapter.Waiting ?
             Mathf.SmoothStep(0, 1, (WaitAge - .38f) / 1.04f) *
             Mathf.SmoothStep(1, 0, (WaitAge - 1.86f) / 1.1f) : 0;
@@ -217,7 +217,7 @@ namespace Apeirophobia.RollCall
                 called = true;
                 Say("Twenty-one?", 2.85f);
             }
-            if (Stage == Chapter.Waiting && !lookedBack && WaitAge > MissingBeat - .46f)
+            if (Stage == Chapter.Waiting && !lookedBack && WaitAge > KnockInterval - .46f)
             {
                 lookedBack = true;
                 // Aim the listening pose at the gap. Neither bed actually replies.

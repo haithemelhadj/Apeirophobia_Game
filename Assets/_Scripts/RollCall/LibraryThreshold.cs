@@ -6,6 +6,7 @@ namespace Apeirophobia.RollCall
     // The clock end of the dormitory opens into the stacks in the same world.
     public sealed class LibraryThreshold : MonoBehaviour
     {
+        public ReadingRoom readingRoom;
         public GameObject aisle;
         public Transform desk, shelf, table, end;
         public Transform book, lamp, emptyChair, leaf;
@@ -14,7 +15,7 @@ namespace Apeirophobia.RollCall
         public Renderer beam;
         public Renderer[] foreground;
         public AudioClip catchSound;
-        public enum Chapter { OnShelf, Carrying, Open, Read }
+        public enum Chapter { OnShelf, Carrying, Open, Answered, Read }
         public Chapter Stage { get; private set; }
         public bool Reading { get; private set; }
         public bool Returning { get; private set; }
@@ -23,30 +24,32 @@ namespace Apeirophobia.RollCall
         public float Exposure { get; private set; }
         public float Darkness => Returning ? Mathf.Clamp01(1.6f - (Time.time-caughtAt)*1.9f) : 0;
 
-        enum Interaction { None, Card, Collect, Place, Page }
+        enum Interaction { None, Card, Collect, Place, Reply, Page }
         Interaction reaching;
         Transform chest, hand;
-        Vector3 bookHome, chairHome, from;
+        Vector3 bookHome, from;
         Quaternion closed;
         FoldedLetter slip;
         AudioSource sounds;
         AudioClip rustle;
         bool noticed, checkedCard, warned, otherPage;
         string memory;
-        float until, caughtAt, movedAt, phase, readAt, lightStrength;
+        float until, caughtAt, movedAt, phase, attention;
+        MaterialPropertyBlock haze;
+        static readonly int Tint = Shader.PropertyToID("_Tint");
 
-        public void Initialize(Font lettering, AudioClip paperSound, Animator model)
+        public void Initialize(Font lettering, PaperSignal signal, TheoGait gait, Animator model)
         {
             slip = new FoldedLetter(lettering,true);
             sounds = gameObject.AddComponent<AudioSource>();
             sounds.playOnAwake = false;
-            rustle = paperSound;
+            rustle = signal.rustle;
+            haze = new MaterialPropertyBlock();
+            readingRoom.Initialize(this, signal, gait);
             hand = model.GetBoneTransform(HumanBodyBones.RightHand);
             chest = model.GetBoneTransform(HumanBodyBones.Chest);
             bookHome = book.position;
             closed = book.rotation;
-            chairHome = emptyChair.position;
-            lightStrength = readingLamp.intensity;
         }
 
         public void SetView(bool side)
@@ -63,13 +66,11 @@ namespace Apeirophobia.RollCall
             Stage = Chapter.OnShelf;
             reaching = Interaction.None;
             Prompt = null;
-            until = Exposure = phase = 0;
+            until = Exposure = phase = attention = 0;
             book.SetPositionAndRotation(bookHome, closed);
             book.gameObject.SetActive(true);
             spread.SetActive(false);
-            leaf.localRotation = Quaternion.identity;
-            emptyChair.position = chairHome;
-            readingLamp.intensity = lightStrength;
+            readingRoom.ResetRoom();
             threadLight.enabled = beam.enabled = true;
             sounds.Stop();
         }
@@ -81,6 +82,7 @@ namespace Apeirophobia.RollCall
             next.abandonedShoes.SetActive(false);
             next.paperBirds.gameObject.SetActive(false);
             aisle.SetActive(true);
+            readingRoom.Enter();
         }
 
         void Say(string line, float seconds = 3.3f)
@@ -103,7 +105,7 @@ namespace Apeirophobia.RollCall
         }
 
         // A crouched child slips below the sweep. A player can also wait for it to pass.
-        public bool Watch(Vector3 pos, float crouch, float dt)
+        public bool Watch(Vector3 pos, float crouch, float running, float dt)
         {
             if (Returning)
             {
@@ -111,21 +113,35 @@ namespace Apeirophobia.RollCall
                 Returning = false;
                 Say("Under the light. Stay low.");
             }
-            phase += dt;
+            readingRoom.Tick(pos, dt);
+            if (Stage == Chapter.Read && readingRoom.PageTurned && !otherPage)
+            {
+                otherPage = true;
+                Say("“Present.”", 2.3f);
+            }
+            // Noise pulls the pool of light off its regular arc. Ducking breaks its attention.
+            float proximity = Mathf.Abs(pos.z - lamp.position.z);
+            bool noisy = running > .42f && proximity < 3.2f && crouch < .52f;
+            attention = Mathf.MoveTowards(attention, noisy ? 1 : 0, dt * (noisy ? 2.4f : .74f));
+            phase += dt * (1 - .65f * attention);
             float x = Mathf.Sin(phase * .76f) * 3.1f;
             var spot = lamp.position + new Vector3(x,-lamp.position.y,.51f*Mathf.Cos(phase*.76f));
+            spot.x = Mathf.Lerp(spot.x, pos.x, .86f * attention);
+            spot.z = Mathf.Lerp(spot.z, pos.z, .63f * attention);
             lamp.rotation = Quaternion.FromToRotation(Vector3.down, spot-lamp.position);
             beam.enabled = Stage != Chapter.Read;
             float z = pos.z - lamp.position.z;
             if (!warned && z > -2.5f)
             {
                 warned = true;
-                Say("We used to duck when it looked this way.");
+                Say("It used to follow our footsteps.");
             }
             bool seen = Stage != Chapter.Read && crouch < .52f &&
                 Vector2.Distance(new Vector2(pos.x,pos.z),new Vector2(spot.x,spot.z)) < 1.11f;
             Exposure = Mathf.MoveTowards(Exposure, seen ? 1 : 0, dt*(seen ? 1.55f : 1.9f));
             search.color = Color.Lerp(new Color(1,.81f,.52f),new Color(1,.12f,.045f),Exposure);
+            haze.SetColor(Tint, Color.Lerp(new Color(1,.71f,.35f),new Color(1,.19f,.065f),Exposure));
+            beam.SetPropertyBlock(haze);
             search.intensity = Stage == Chapter.Read ? 0 : 19 + 13 * Exposure;
             if (Exposure < 1) return false;
             sounds.PlayOneShot(catchSound,.44f);
@@ -167,6 +183,12 @@ namespace Apeirophobia.RollCall
                 target = shelf;
                 action = Interaction.Collect;
             }
+            else if (Stage == Chapter.Open && readingRoom.CanReply && Near(readingRoom.chairRail))
+            {
+                target = readingRoom.chairRail;
+                action = Interaction.Reply;
+                Prompt = "E    Knock back";
+            }
             else if (Near(table))
             {
                 target = table;
@@ -176,27 +198,42 @@ namespace Apeirophobia.RollCall
                     Prompt = "E    Open The Nightingale";
                     action = Interaction.Place;
                 }
-                else if (Stage == Chapter.Open && Time.time >= until)
+                else if (Stage == Chapter.Open && readingRoom.NeedsChairHint)
+                    Prompt = "The chair marked 023.";
+                else if (Stage == Chapter.Answered && readingRoom.CanRead)
                 {
                     Prompt = "E    Read the right page";
                     action = Interaction.Page;
                 }
             }
             else if (Mathf.Abs(pos.z-lamp.position.z)<2.38f && Stage!=Chapter.Read)
-                Prompt = "C    Stay low";
+                Prompt = "C    Move quietly";
             else if (!checkedCard && Mathf.Abs(pos.z-desk.position.z)<1.1f) Prompt = "A card under the lamp.";
-            if (Stage==Chapter.Read && otherPage && Time.time>until) Prompt = "Through the doors.";
-            if (pos.z > end.position.z-1.28f && Stage!=Chapter.Read)
-                Prompt = Stage == Chapter.OnShelf ? "The overdue book is still on the shelf." : "The table is set for two.";
+            if (action == Interaction.None && Prompt == null && Memory == null)
+            {
+                if (Stage == Chapter.Read && readingRoom.CanLeave && pos.z >= table.position.z - 1)
+                    Prompt = "Through the doors.";
+                else if (Stage == Chapter.Open && readingRoom.NeedsChairHint && pos.z > table.position.z)
+                    Prompt = "The chair marked 023.";
+                else if (Stage == Chapter.Answered && readingRoom.CanRead && pos.z > table.position.z)
+                    Prompt = "I still have my page.";
+                else if (pos.z > end.position.z - 1.28f)
+                {
+                    if (Stage == Chapter.OnShelf) Prompt = "The overdue book is still on the shelf.";
+                    if (Stage == Chapter.Carrying) Prompt = "The table is set for two.";
+                }
+            }
             if (action==Interaction.None || keys==null || !keys.eKey.wasPressedThisFrame) return false;
             reaching=action;
-            hands.StartBed(target.position,false);
+            if (action == Interaction.Reply)
+                hands.StartReach(target.position, readingRoom.Tap, stepBack: new Vector3(.43f,0,-.45f));
+            else hands.StartReach(target.position);
             return true;
         }
 
         void FinishReach()
         {
-            sounds.PlayOneShot(rustle,.6f);
+            if (reaching != Interaction.Reply) sounds.PlayOneShot(rustle,.6f);
             switch(reaching)
             {
                 case Interaction.Card:
@@ -214,11 +251,17 @@ namespace Apeirophobia.RollCall
                     Stage = Chapter.Open;
                     book.gameObject.SetActive(false);
                     spread.SetActive(true);
-                    Say("“Once, a little bird sang for the emperor…”",3f);
+                    readingRoom.OpenBook();
+                    Say("“Once, a little bird sang for the emperor…”", 2.52f);
+                    break;
+                case Interaction.Reply:
+                    Stage = Chapter.Answered;
+                    readingRoom.Answer();
+                    Say("“Your turn, Theo.”", 1.62f);
                     break;
                 case Interaction.Page:
                     Stage = Chapter.Read;
-                    readAt = Time.time;
+                    readingRoom.Read();
                     Say("“…but it only sang when it was free.”",3.1f);
                     break;
             }
@@ -236,23 +279,11 @@ namespace Apeirophobia.RollCall
                 book.position = Vector3.Lerp(from,target,t) + Vector3.up * (.085f*Mathf.Sin(t*Mathf.PI));
                 book.rotation = Quaternion.Slerp(closed,chest.rotation*Quaternion.Euler(83,12,-8),t);
             }
-            if (Stage != Chapter.Read) return;
-            float age = Time.time-readAt;
-            float slide = Mathf.SmoothStep(0,1,(age-1.6f)/1.2f);
-            emptyChair.position = chairHome + Vector3.forward * (.28f*slide);
-            readingLamp.intensity = lightStrength * (1 + .62f*slide);
-            leaf.localRotation = Quaternion.Euler(-178 * Mathf.SmoothStep(0,1,(age-3.18f)/1.12f),0,0);
-            if (!otherPage && age > 3.18f)
-            {
-                otherPage = true;
-                sounds.PlayOneShot(rustle,.42f);
-                Say("“Your turn, Theo.”", 2.6f);
-            }
         }
 
-        public bool ReachStacks(Transform player) => Stage == Chapter.Read && otherPage &&
-            player.position.z > end.position.z && Time.time > until;
-        public void DrawSlip(float width,float height) => slip.Draw(width,height);
+        public bool ReachStacks(Transform player) => Stage == Chapter.Read && readingRoom.CanLeave &&
+            player.position.z > end.position.z;
+        public void DrawSlip(float width,float height) => slip.Draw(width,height,Stage == Chapter.Read);
         void OnDestroy() => slip?.Dispose();
     }
 }

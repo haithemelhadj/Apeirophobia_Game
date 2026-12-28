@@ -6,7 +6,7 @@ Open `Assets/_Scenes/Gameplay/RollCall.unity` directly. Its authored roots separ
 
 | Location | Contents |
 | --- | --- |
-| `Assets/_Scripts/RollCall` | RollCall coordinates TheoMotor, TheoCamera, TheoGait, TheoContact, PaperSignal and LibraryThreshold |
+| `Assets/_Scripts/RollCall` | RollCall coordinates TheoMotor, TheoCamera, TheoGait, TheoContact, PaperSignal and LibraryThreshold. ReadingRoom handles the two chairs, local sounds and lighting |
 | `Assets/Art/RollCall` | Dormitory surfaces, daybreak and the Ward models, including the library and inspection lamp |
 | `Assets/Character/NightPorter`, `Assets/Character/TheoLocomotion` | Theo and movement assets |
 | `Assets/Audio/RollCall` | Chapter audio |
@@ -14,6 +14,12 @@ Open `Assets/_Scenes/Gameplay/RollCall.unity` directly. Its authored roots separ
 | `Assets/Legacy` | Original environment art, models, materials, timelines and UI |
 | `Assets/_Scripts/Legacy` | Previously loose gameplay and menu scripts |
 | `Assets/Settings/Rendering` | Render pipeline assets, renderer and volume profile |
+
+### Library interactions
+
+`LibraryThreshold` owns the book and gates the progression from the shelf to the table, chair 023 and the right page. `ReadingRoom` uses the interval from `PaperSignal` so the same two knocks are recognizable across rooms. `TheoContact.StartReach` invokes a callback at hand contact and can step Theo out of a recess before returning control. The reading sequence pauses outside the table area until Theo returns. The borrowing card is optional.
+
+Run `ArtSource/Audio/reading_room.py` with Python, NumPy and SciPy to regenerate the draft and chair scrape. Run `ArtSource/Dormitory/keepsakes.py` in Blender 5 background mode to regenerate the enamel tags, bobbin and wax.
 
 ## Original scene flow
 

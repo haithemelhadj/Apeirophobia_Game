@@ -61,7 +61,7 @@ namespace Apeirophobia.RollCall
             clockSound.dopplerLevel = 0;
             clockSound.minDistance = 18f;
             clockSound.outputAudioMixerGroup = sounds.outputAudioMixerGroup;
-            library.Initialize(lettering, signal.rustle, theo);
+            library.Initialize(lettering, signal, gait, theo);
             ResetRun();
             SetView();
         }
@@ -146,7 +146,7 @@ namespace Apeirophobia.RollCall
             Vector2 input = keys == null ? Vector2.zero :
                 new Vector2(keys.dKey.ReadValue() - keys.aKey.ReadValue(),
                             keys.wKey.ReadValue() - keys.sKey.ReadValue());
-            gait.focus = signal.Room == 2 && !Answered ? room.theoBed : null;
+            gait.focus = Answered ? library.readingRoom.Focus : signal.Room == 2 ? room.theoBed : null;
             bool crouch = keys != null && (keys.cKey.isPressed || keys.leftCtrlKey.isPressed);
             bool acting = contact.Tick(keys, dt);
             if (!acting && !crouch && movement.CrouchAmount == 0) acting = signal.TryBed(keys);
@@ -158,7 +158,7 @@ namespace Apeirophobia.RollCall
             if (Answered)
             {
                 room.Daybreak(signal.Daylight);
-                if (library.Watch(transform.position, movement.CrouchAmount, dt))
+                if (library.Watch(transform.position, movement.CrouchAmount, movement.RunAmount, dt))
                 {
                     movement.ResetPose();
                     MoveOrigin(new Vector3(0,.02f,library.shelf.position.z+.57f));

@@ -18,8 +18,11 @@ Wait for completed or up_to_date. Require compilationFailed false. Capture the i
 2. Complete the trunk and letter sequence. Bring the bird to the empty bed, wait for both knocks, cross the threshold and answer roll call after the silence.
 3. Walk into the library. Check that the borrowing card opens and closes with E. The card is optional. Pick up the book marked by red thread.
 4. Stand under the sweep until caught. Confirm Theo returns to the reserved shelf with the book. Crouch under the next sweep and continue to the reading table.
-5. Try the doors before reading. Return to the table, open the book and read the right page. Watch for the empty chair and turning page. Leave through the far end and use R to restart.
-6. Confirm the library is hidden again. Check the Unity console for new errors.
+5. Try running near the lamp. The light should turn toward Theo. Check that crouching still protects him. The far doors should stay dark until the story is complete.
+6. Open the book. Leave the reading area between knocks and return. Each knock should extinguish one candle, first 021 and then 023. Check that pressing E at the book cannot skip the reply.
+7. Approach chair 023 and press E. Theo should knock, step away from the table corner and see the paper bird. Walk straight back to the book with A in side view. Read the right page.
+8. Watch for the chair sliding back, the page turning and the light under the doors. Revisit the optional card and check that both entries now have a return date.
+9. Leave through the far end and use R to restart. Check that the library is hidden, both candles are reset and the card is overdue on the next visit. Check the Unity console for new errors.
 
 ## Regression checklist
 
