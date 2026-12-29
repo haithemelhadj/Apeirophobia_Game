@@ -25,7 +25,8 @@ namespace Apeirophobia.RollCall
         public bool Occupied => Duty!=Job.None;
         public bool Free => Dark && slide>.96f && Duty==Job.Desk;
         public Vector3 Origin => new Vector3(0,0,lamp.transform.position.z);
-        public Vector3 Retry => Origin-Vector3.forward*5.14f+Vector3.up*.02f;
+        // Restart at the same arch the corridor fold brought Theo through.
+        public Vector3 RetryAt(Transform arch) => new Vector3(Released ? 0 : cord.position.x,.02f,arch.position.z);
         public Vector3 Cover => new Vector3(0,0,chair.position.z);
 
         Vector3 park, shut, tucked, hanging;
@@ -68,21 +69,26 @@ namespace Apeirophobia.RollCall
 
         public void RetryBay()
         {
+            if (!Released)
+            {
+                // Recreate the chair distraction and the full service window.
+                ResetBay(true);
+                lamp.intensity = brightness;
+                wick.enabled = true;
+                Say("The lamp, then the service bell.",4);
+                return;
+            }
+
             Prompt = null;
             Point = null;
             Work(Job.None);
             summoned = false;
-            if (!Released)
-            {
-                Dark = drawerOpen = chairOut = false;
-                slide = open = pulled = ring = tug = 0;
-                SetProps();
-            }
-            Say(Released ? "The brake is loose. Listen." : "The lamp, then the service bell.",4);
+            Say("The brake is loose. Listen.",4);
         }
 
         public void Retire()
         {
+            Work(Job.None);
             Active = false;
             Prompt = null;
             Point = null;
@@ -266,8 +272,11 @@ namespace Apeirophobia.RollCall
             if (Duty==Job.Fetch && timer>.81f) Work(Job.Roll);
             else if (Duty==Job.Desk)
             {
-                // A repeated summons gets a shorter inspection, with a safe lower bound.
-                if (timer>Mathf.Max(10.25f,13.6f-(calls-1)*1.55f))
+                // Allow the crouched crossing and reach on repeat calls, too.
+                float inspection = Dark && !Released
+                    ? Mathf.Max(18f,21f-(calls-1)*1.55f)
+                    : Mathf.Max(10.25f,13.6f-(calls-1)*1.55f);
+                if (timer>inspection)
                 {
                     if (Dark && !Released) Say("He’s going back to the lamp.");
                     Work(Job.None);

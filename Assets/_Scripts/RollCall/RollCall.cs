@@ -197,7 +197,9 @@ namespace Apeirophobia.RollCall
                 if (library.Watch(transform.position, movement.CrouchAmount, dt, contact, keys))
                 {
                     movement.ResetPose();
-                    MoveOrigin(library.shift.Active ? library.shift.Retry : library.rules.Active ? library.rules.Retry : new Vector3(0,.02f,library.shelf.position.z+.57f));
+                    MoveOrigin(library.shift.Active ? library.shift.Retry :
+                        library.rules.Active ? library.rules.RetryAt(stacks.arch) :
+                        new Vector3(0,.02f,library.shelf.position.z+.57f));
                     gait.Hesitate();
                 }
                 if (!library.Returning && library.shift.Interact(transform.position,keys,contact,

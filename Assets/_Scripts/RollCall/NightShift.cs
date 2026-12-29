@@ -216,12 +216,12 @@ namespace Apeirophobia.RollCall
         public bool BehindKeeper(Vector3 pos,bool low) =>
             Area==Beat.Archive && pos.x>.48f && (sorting || grace>0 || (low && Engrossed));
 
-        bool Offer(Vector3 target,string action,bool available,Keyboard keys,TheoContact hands,System.Action contact)
+        bool Offer(Vector3 target,string action,bool available,Keyboard keys,TheoContact hands,System.Action contact,bool careful=false)
         {
             Point = target;
             Prompt = available ? "E    "+action : "Stand to interact";
             if (!available || keys==null || !keys.eKey.wasPressedThisFrame) return false;
-            hands.StartReach(target,contact);
+            hands.StartReach(target,contact,careful:careful);
             return true;
         }
 
@@ -279,7 +279,7 @@ namespace Apeirophobia.RollCall
                             Say(filed ? "He never noticed." : "Our records are inside.");
                         }
                     }
-                });
+                },careful:true);
             }
             if (Near(lockPlate.position) && Stage<Loan.Opened)
             {

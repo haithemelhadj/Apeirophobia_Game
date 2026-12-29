@@ -209,7 +209,7 @@ namespace Apeirophobia.RollCall
         public void StartBed(Vector3 target, bool answer) => StartReach(target, signal.TouchBed, answer);
 
         public void StartReach(Vector3 target, System.Action contact = null, bool answer = false, Vector3 stepBack = default,
-            float approachSide = 1f)
+            float approachSide = 1f, bool careful = false)
         {
             onContact = contact;
             stepAway = stepBack;
@@ -218,7 +218,10 @@ namespace Apeirophobia.RollCall
             heading = answer ? -35 : -90 * approachSide;
             mark = target + Vector3.right * (.306f * approachSide);
             mark.y = start.y;
-            approachTime = Mathf.Max(.23f, Vector3.Distance(mark, start) / 1.28f,
+            // SmoothStep peaks at 1.5 times the average speed. Keep a careful
+            // reach below the run threshold even at the midpoint of the step.
+            float approachSpeed = careful ? motor.walkSpeed / 1.5f : 1.28f;
+            approachTime = Mathf.Max(.23f, Vector3.Distance(mark, start) / approachSpeed,
                 Mathf.Abs(Mathf.DeltaAngle(yaw, heading)) / 580f);
         }
 
