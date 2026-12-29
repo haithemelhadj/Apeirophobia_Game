@@ -11,18 +11,19 @@ namespace Apeirophobia.RollCall
         public Animator actor;
         public Transform flame;
         public Light glow;
-        public AudioSource boots;
-        public AudioClip[] heels;
+        public KeeperFoley foley;
+        public Transform head;
         public AnimationClip[] motions;
         public SkinnedMeshRenderer coat;
 
-        enum Motion { Listen, Rounds, Pursue, Inspect, Seize }
+        public enum Motion { Listen, Rounds, Pursue, Inspect, Seize, Hush, Attendance, Shelve, Spent, Brace, Pivot }
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
         AnimationClipPlayable[] clips;
-        Motion current;
+        public Motion Current { get; private set; }
+        float turnRate, look, shuffle, plant;
+        Vector3 momentum;
         float speed, stride, clock, fade;
-        int foot;
         Vector3 anchor;
         MaterialPropertyBlock reveal;
         static readonly int Window = Shader.PropertyToID("_Window");
@@ -48,9 +49,10 @@ namespace Apeirophobia.RollCall
             gameObject.SetActive(true);
             transform.SetPositionAndRotation(Route(false),Quaternion.identity);
             speed = stride = clock = fade = 0;
-            foot = 0;
-            current = Motion.Listen;
-            if (boots.isPlaying) boots.Stop();
+            momentum = Vector3.zero;
+            look = shuffle = plant = turnRate = 0;
+            Current = Motion.Listen;
+            foley.ResetSounds();
             coat.SetPropertyBlock(null);
             if (!graph.IsValid()) return;
             for (int i=0;i<clips.Length;i++)
@@ -84,55 +86,74 @@ namespace Apeirophobia.RollCall
             if (graph.IsValid()) graph.Destroy();
         }
 
-        public void Move(Vector3 goal,Vector3 face,float pace,float dt,bool inspect,bool grab)
+        public void Move(Vector3 goal,Vector3 face,float pace,float dt,Motion pose)
         {
-            // Take the inside corner at the end of the desk in either direction.
             var bend = anchor+new Vector3(.74f,0,1.65f);
             if ((Position.z < bend.z-.08f && goal.z>bend.z+.08f) ||
                 (Position.z > bend.z+.08f && goal.z<bend.z-.08f))
                 goal = bend;
-            var delta = goal - Position;
+
+            var delta = goal-Position;
             float distance = delta.magnitude;
-            Vector3 heading = distance>.18f && pace>0 ? delta : face-Position;
-            if (heading.sqrMagnitude>.002f)
+            bool burst = pace>1.6f;
+            Vector3 heading = distance>.15f && pace>0 ? delta : face-Position;
+            float yaw = Vector3.SignedAngle(Forward,heading,Vector3.up);
+            float maxTurn = burst ? 224 : pose==Motion.Hush ? 52 : 118;
+            turnRate = Mathf.MoveTowards(turnRate,Mathf.Clamp(yaw*4.7f,-maxTurn,maxTurn),dt*(burst ? 780 : 395));
+            float turn = Mathf.Sign(turnRate)*Mathf.Min(Mathf.Abs(turnRate*dt),Mathf.Abs(yaw));
+            transform.Rotate(0,turn,0);
+            look = Mathf.Lerp(look,Mathf.Clamp(yaw*.65f,-48,48),1-Mathf.Exp(-dt*15));
+
+            float align = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,.91f,Vector3.Dot(Forward,delta.normalized)));
+            float brake = burst || speed>1.2f ? 8.4f : 2.85f;
+            float target = Mathf.Min(pace*align,Mathf.Sqrt(2*brake*distance));
+            speed = Mathf.MoveTowards(speed,target,dt*(target<speed ? brake : burst ? 8.6f : 1.62f));
+            if (pace>0 && align>.1f) momentum = delta.normalized;
+            // Take a short settling step when interrupted. Never drift during a grab.
+            float travel = speed*dt;
+            if (pace>0) travel = Mathf.Min(travel,distance);
+            if (pose==Motion.Seize || pose==Motion.Brace || pose==Motion.Spent) speed = travel = 0;
+            Vector3 point = Reachable(Position+momentum*travel);
+            float step = Vector3.Distance(point,Position);
+            transform.position = point;
+            Motion next = pose;
+            if (step>.09f*dt) next = burst ? Motion.Pursue : Motion.Rounds;
+            else if (Mathf.Abs(turnRate)>55 && (pose==Motion.Listen || pose==Motion.Inspect))
+                next = Motion.Pivot;
+
+            if (next!=Current)
             {
-                var rotation = Quaternion.LookRotation(heading);
-                transform.rotation = Quaternion.RotateTowards(transform.rotation,rotation,
-                    (pace>1.5f ? 290f : 144f)*dt);
+                Current = next;
+                if (next!=Motion.Rounds && next!=Motion.Pursue) clips[(int)next].SetTime(0);
+                if (next==Motion.Pivot || next==Motion.Shelve || next==Motion.Attendance) foley.Cloth(.29f);
             }
-            float align = Mathf.Clamp01(Vector3.Dot(Forward,delta.normalized)*1.65f);
-            speed = Mathf.MoveTowards(speed,pace*align,dt*5);
-            float step = grab || pace==0 ? 0 : Mathf.Min(speed*dt,distance);
-            if (step>0)
-            {
-                Vector3 nextPoint = Reachable(Position+delta.normalized*step);
-                step = Vector3.Distance(Position,nextPoint);
-                transform.position = nextPoint;
-            }
-            Motion next = grab ? Motion.Seize : step>.03f*dt ?
-                (pace>1.5f ? Motion.Pursue : Motion.Rounds) :
-                inspect ? Motion.Inspect : Motion.Listen;
-            if (next!=current)
-            {
-                current = next;
-                if (grab) clips[(int)Motion.Seize].SetTime(0);
-            }
-            stride += step/(next==Motion.Pursue ? 1.96f : 1.27f);
-            if (stride >= .5f)
+            stride += step/(burst ? 1.92f : 1.18f);
+            if (stride>=.5f)
             {
                 stride -= .5f;
-                boots.pitch = .72f+.036f*(foot%4);
-                boots.PlayOneShot(heels[foot++%heels.Length],pace>1.5f ? .76f : .48f);
+                plant = 1-plant;
+                foley.Step(burst,false);
             }
+            if (next==Motion.Pivot)
+            {
+                shuffle += Mathf.Abs(turn);
+                if (shuffle>=62)
+                {
+                    shuffle -= 62;
+                    foley.Step(false,true);
+                }
+            }
+            float blend = 1-Mathf.Exp(-dt*(burst || next==Motion.Seize ? 15 : 8));
             for (int i=0;i<clips.Length;i++)
             {
                 bool gait = i==(int)Motion.Rounds || i==(int)Motion.Pursue;
-                if (gait) clips[i].SetTime((stride+.5f*(foot%2))*motions[i].length);
+                if (gait) clips[i].SetTime((stride+.5f*plant)*motions[i].length);
                 else clips[i].SetTime(clips[i].GetTime()+dt);
-                mixer.SetInputWeight(i,Mathf.Lerp(mixer.GetInputWeight(i),
-                    i==(int)next ? 1 : 0,1-Mathf.Exp(-dt*11)));
+                mixer.SetInputWeight(i,Mathf.Lerp(mixer.GetInputWeight(i),i==(int)next ? 1 : 0,blend));
             }
             graph.Evaluate(0);
+            // Add a short gaze lead to the freshly sampled neck pose.
+            head.rotation = Quaternion.AngleAxis(look,Vector3.up)*head.rotation;
             clock += dt;
             glow.intensity = 2.15f+.08f*Mathf.Sin(clock*9)+.045f*Mathf.Sin(clock*17);
         }

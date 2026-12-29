@@ -335,11 +335,12 @@ for name in bones:
     body.vertex_groups.new(name=name).add([i for i,j in enumerate(weights) if j==name],1,next(i.identifier for i in b.types.VertexGroup.bl_rna.functions['add'].parameters['type'].enum_items if i.identifier.lower()=='replace'))
 print('Body',len(verts),len(faces),len(bones))
 
+
 # One timeline; cut at these frame boundaries on import. Distances per
 # cycle match the gait controller, including asymmetric load on the right.
 scene.render.fps=30
 scene.frame_start=0
-scene.frame_end=278
+scene.frame_end=636
 def act(name,rx=0,ry=0,rz=0,l=(0,0,0)):
     bone=rig.pose.bones[name]
     from mathutils import Euler
@@ -348,39 +349,81 @@ def act(name,rx=0,ry=0,rz=0,l=(0,0,0)):
     bone.rotation_quaternion=basis.inverted() @ rot @ basis
     bone.location=basis.inverted() @ V(l)
     for key in ("rotation_quaternion","location"):bone.keyframe_insert(data_path=key,frame=frame)
-for label,start,period in [('Listen',0,90),('Rounds',91,48),('Pursue',140,30),('Inspect',171,78),('Seize',250,28)]:
+
+def ease(t):
+    t=max(0,min(1,t))
+    return t*t*(3-2*t)
+def pulse(p,a,b,c,d):
+    return ease((p-a)/(b-a))*(1-ease((p-c)/(d-c)))
+def legs(side,phase,run,drop):
+    # Distance driven by Unity. Follow a planted sole backwards for the stance,
+    # then solve the thigh and knee from a raised heel through toe-off.
+    from math import acos,atan2,degrees
+    length,stance=(1.92,.359) if run else (1.18,.523)
+    q=max(0,(phase-stance)/(1-stance))
+    travel=length*(phase-.5*stance-ease(q))
+    lift=sin(pi*q)**2*(.172 if run else .105)
+    lift+=.018*pulse(phase,0.01,.07,.12,.21)
+    height=.865+drop-lift
+    l1,l2=.41536,.45795
+    d=min(l1+l2-.0001,sqrt(height*height+travel*travel))
+    thigh=degrees(atan2(travel,height)-acos((d*d+l1*l1-l2*l2)/(2*d*l1)))+8.3
+    shin=degrees(acos((d*d-l1*l1-l2*l2)/(2*l1*l2)))-15.8
+    toe=(17 if run else 11)*sin(2*pi*q)*sin(pi*q)**2
+    act("Thigh"+side,thigh)
+    act("Knee"+side,shin)
+    act("Boot"+side,-thigh-shin+toe,0,-4 if side=="L" else 4)
+takes=[('Listen',0,90),('Rounds',91,48),('Pursue',140,30),('Inspect',171,78),('Seize',250,28),
+       ('Hush',279,36),('Attendance',316,108),('Shelve',425,86),('Spent',512,72),('Brace',585,21),('Pivot',607,29)]
+for label,start,period in takes:
     scene.timeline_markers.new(label,frame=start)
     for k in range(period+1):
         frame=start+k
-        t=k*tau/period
+        p=k/period
+        t=p*tau
         w=sin(t);c=cos(t)
-        stride=1 if label=='Rounds' else 1.65 if label=='Pursue' else 0
-        look=1 if label=='Inspect' else 0
-        grab=min(1,k/17) if label=='Seize' else 0
-        grab=grab*grab*(3-2*grab)
-        bob=.014*stride*cos(2*t) if stride else .007*w
-        bend=1.8*w+3*stride+look*(6-2*c)+grab*12
-        twist=-4.1*stride*w+look*11*w-15*grab
-        act("Hips",0,1.1*stride*c,1.8*stride*w,(.046*c*stride,0,bob-.013*stride-.009*grab))
-        act("Tails",-3*stride+stride*2*c,2*c*stride,3*w)
-        act("Back",bend,-2*c-4*grab,twist,(0,0,.011*w))
-        act("Head",1.8*w-4*grab,4*c,(8+16*look)*sin(t+.54))
-        act("Keys",-bend-6-6*stride*cos(t*2),7*w+7*stride*c,12*c)
+        run=label=='Pursue'
+        step=1.42 if run else 1 if label=='Rounds' else 0
+        pivot=label=='Pivot'
+        grab=ease(k/13) if label=='Seize' else 0
+        scan=label=='Inspect'
+        listen=ease(p*4) if label=='Hush' else 0
+        reach=pulse(p,.14,.5,.78,.98) if label=='Shelve' else 0
+        check=label=='Attendance'
+        count=(pulse(p,.08,.22,.29,.42)+pulse(p,.41,.53,.78,.96)) if check else 0
+        miss=pulse(p,.43,.7,.79,.94) if check else 0
+        tired=sin(pi*p)**.7 if label=='Spent' else 0
+        brace=ease(p*1.6) if label=='Brace' else 0
+        lift=listen+scan*(.56+.34*c)+.55*count+.27*reach
+        heave=sin(2*t)*tired
+        drop=-(.111 if run else .065)*(.5+.5*cos(2*t-.48))-.013 if step else -.008
+        sway=.052*step*sin(t+.1) if step else .017*w
+        if pivot:sway=.07*w
+        act("Hips",0,0,0,(sway,0,drop))
+        bend=1.38*w+4*step+listen*3+scan*(6-3*c)+grab*12+6*reach+4*miss+12*tired+3*heave+8*brace
+        twist=6*step*c+scan*12*sin(t-.47)-15*grab-11*reach-10*count+5*listen+4*pivot*w
+        act("Back",bend,-sway*45-4*grab+4*listen,twist,(0,0,.012*w+.016*heave+.028*listen))
+        neck=scan*21*sin(t+.46)+check*(16-37*ease((p-.26)/.26)+19*ease((p-.72)/.21))
+        act("Head",1.9*w-3*step-7*listen+miss*6+5*tired-9*brace,3*c+13*listen+7*miss,neck+4*sin(t+.55)-twist*.58)
+        act("Tails",-2*step+step*2*sin(2*t-.6)-2*brace,2*c*step,4*sin(t-.76)+9*pivot*w)
+        act("Keys",-bend-7-6*step*sin(t*2-.9),4*w+9*step*sin(t-.5)+6*pivot*w,9*c)
         for sign,side in [(-1,"R"),(1,"L")]:
-            kick=max(0,-sign*c)
-            shin=stride*(3+29*kick)
-            thigh=stride*(-2+18*sign*w-16*kick)
-            act("Thigh"+side,thigh,-sign*2)
-            act("Knee"+side,shin)
-            act("Boot"+side,-thigh-shin+stride*9*kick,sign*2,-sign*5)
-            armX=-stride*sign*(11 if sign>0 else 7)*w+grab*(-19 if sign>0 else -3)-bend
-            armY=-sign*(1.8+1.1*stride+1.6*look)+(32*grab if sign>0 else 0)
-            fore=2*w-(10*look+6*stride if sign<0 else 4*grab)
-            act("Sleeve"+side,armX,armY,-twist*.53)
+            if step:legs(side,(p+(.5 if sign<0 else 0))%1,run,drop)
+            else:
+                shuffle=max(0,sign*w)**2 if pivot else 0
+                act("Thigh"+side,-13*shuffle)
+                act("Knee"+side,29*shuffle)
+                act("Boot"+side,-16*shuffle,0,-sign*4)
+            left=sign>0
+            armX=sign*step*(14 if left else 7)*cos(t-.23)-bend
+            armX+=(-19*grab-36*reach-21*count-7*miss+5*tired if left else -4*grab-7*lift+7*tired)
+            armY=-sign*(2+step)+(32*grab+18*reach+6*count if left else -3*lift)
+            fore=1.8*w-((4*grab+8*reach+17*count-5*miss+6*reach*sin(2*t)) if left else (16*lift+4*step+9*brace))
+            act("Sleeve"+side,armX,armY,-twist*.46)
             act("Elbow"+side,fore,0,-sign*3*c)
-            act("Hand"+side,-.18*fore,3*w,5*c)
-            if sign<0:
-                act("Bail",-armX-bend-.82*fore+stride*9*sin(t-1.34)+3*w,-armY+4*c+4*stride*w,-4*c)
+            act("Hand"+side,-.16*fore+left*reach*9*sin(2*t),3*w+left*miss*17,4*c-14*left*count)
+            if not left:
+                act("Bail",-armX-bend-.84*fore+step*8*sin(t-.8)+3*w+6*lift*c,-armY+3*c+5*step*sin(t-.4),-5*c)
 scene.frame_set(0)
 body.select_set(True)
 rig.animation_data.action.name="Rounds"
