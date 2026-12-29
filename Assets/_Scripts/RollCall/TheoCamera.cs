@@ -101,6 +101,14 @@ namespace Apeirophobia.RollCall
                     focus=Vector3.Lerp(focus,lift.bag.position+new Vector3(.19f,.72f,-.14f),amount);
                     view.fieldOfView=Mathf.Lerp(view.fieldOfView,26.4f,amount);
                 }
+                // Show the speaking tube and its outlet in one frame. Pan to the stairwell at the far end.
+                float wall=Mathf.SmoothStep(0,1,Mathf.InverseLerp(260.9f,265.7f,transform.position.z));
+                float upper=Mathf.InverseLerp(6,9.1f,transform.position.y);
+                float along=transform.position.z;
+                var listening=new Vector3(-.62f,8.627f+upper*1.117f,
+                    Mathf.Lerp(269.49f,274.25f,Mathf.InverseLerp(270.8f,276.98f,along))+lead*.22f);
+                focus=Vector3.Lerp(focus,listening,wall);
+                view.fieldOfView=Mathf.Lerp(view.fieldOfView,46.8f-6.87f*upper,wall);
                 Quaternion angle = Quaternion.Euler(10.5f+pursuit*4f, -86f+pursuit*34f+wait*31f, 0f);
                 view.transform.SetPositionAndRotation(focus - angle * Vector3.forward * (trackDistance * framing), angle);
                 return;
