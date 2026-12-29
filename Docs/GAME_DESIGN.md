@@ -1,0 +1,67 @@
+# Apeirophobia · Game design
+
+[Current state](CURRENT_STATE.md) · [Art direction](ART_DIRECTION.md) · [Play Mode checks](Testing.md)
+
+**The central question is whether Theo kept his promise to wait for his friend.** The player should understand why that matters by playing the chapter, even if they have never seen the trailer.
+
+## Story boundaries
+
+The original graduation game explores a child's fractured memories under hypnosis. In the rework, Theo is 021. His missing friend is associated with 023. They planned to leave together. Theo remembers the promise, the things they shared and the feeling that he let go too soon.
+
+Keep the friend's fate unresolved. Theo's recollection can be unreliable. The footsteps that resemble his own, the replies from 023 and the physical Lantern Keeper serve different purposes. The player can outsmart the Keeper. The source of the other footsteps remains open to interpretation.
+
+| Motif | How the player discovers it |
+| --- | --- |
+| Two knocks | A call, a pause and a reply establish a familiar interval. Later a reply can arrive first. Timing carries meaning. |
+| 021 and 023 | A bed, a card, a chair and a place setting give the numbers a personal history. The two desks both marked 021 deliberately break the pattern. |
+| Paper birds | Theo offers one, follows one across the water and finds a pair at the lift. Keep the folds recognizable across rooms. |
+| Holding a place | Set the missing plate, hold the fire door and wait for footsteps. Let the player feel the urge to leave early. |
+
+## Design principles
+
+1. **Give Theo a physical task.** Ask the player to use the depth of the room, move something, listen, climb or hide. Give each return trip a changed condition.
+2. **Teach the rule through the room.** A mechanism should show its state. Give an important sound a visible consequence. The green dial sector, moving platforms and catch sound teach the same brake timing.
+3. **Make danger readable.** Let the player see a patrol turn, hear an approaching boot or notice a pause in the machinery. Crouching helps. Cover, distance, timing and the room's rules decide safety.
+4. **Make the familiar unreliable.** Establish a normal pattern before changing it. Allow silence after a discovery. Avoid narrating an answer the player can infer.
+5. **Preserve earned progress.** Give each catch a clear retry point. Keep solved steps unless reversing a step is part of the puzzle. A full restart restores the whole chapter.
+
+The usual loop is to notice a clue, test the room, make a route, take a risk and return to something that has changed. A memory should follow a meaningful action. Keep the player in control wherever possible.
+
+## Chapter progression
+
+| Place | Player action and story consequence |
+| --- | --- |
+| Dormitory | Search at different depths for the train, top and boat. Each recalls a memory. The next doorway reveals the original doll chair. Find the key, open and push the trunk, climb and offer the bird at 023. Cross once more for 021's knock and answer roll call alone. |
+| Reading room | Distract the Keeper, use cover, investigate the book and visit chair 023. The two reading lights and the reply establish a pattern. |
+| Shifting stacks and paired desks | Exploit the Keeper's routines. Hearing Theo's own steps replayed through the windows makes the apparent follower uncertain. The paired plates respond as if someone has stayed behind. |
+| Forbidden archive | Distract the Keeper, borrow the key, unlock the grille, read the register and return the key. |
+| The Promise and serving hatch | Hold the door for approaching footsteps. Follow the prints, sneak past the tables, retrieve the spare plate and set a place for 023. |
+| A · The Banked Fire | Release the brake, push the coal cart into place and return to the valve. Cross behind shields while steam conceals movement. |
+| B · The Drowned Pump Room | Drain the basin, follow the bird, release the float and wade back. Crouch or move under pump noise. Refill to raise the gate, climb and pass the steam jet. |
+| C1 · The Empty Lift | Sneak between screens, deliver two weights and release the brake at alignment. Cross the bridge and open the satchel. Theo remembers, “We packed for two.” A knock answers from the other car. |
+
+## Chosen continuation
+
+The user selected the combined sequence **Empty Lift → Listening Wall → Landing That Waited**. The following are design intentions. Use [current state](CURRENT_STATE.md) to see where the playable chapter ends.
+
+- **C2 · The Listening Wall.** Explore copper speaking tubes, redirect sound and use it to draw the Keeper away. The player should be able to trace a reply to a door. The unsettling beat is an answer that arrives before Theo knocks. The exact routing puzzle, hints and patrol timing remain open.
+- **C3 · The Landing That Waited.** Repeated landings and wet footprints revisit the promise. The proposed solution is to hold a door for unseen footsteps. Build on the earlier fire door by giving the player a reason to choose to wait. The ending and the friend's fate remain open.
+
+## Controls and feedback
+
+| Input | Intent |
+| --- | --- |
+| WASD, Shift, C | Move in depth and along the route, run, crouch. Keep crouched footsteps quiet. There is no need for a separate crouch-start sound. |
+| E | Reach, take, place or operate. Apply the change when the hand meets the object. |
+| F | Contextual physical action such as pushing, bracing or easing the brake. Tap to toss a marble in the reading room. |
+| Space, Q | Climb at an eligible obstacle, look back. |
+| N, L, Tab | Revisit the trunk letter, hold it to the lantern, or switch reading style. Outside a note, Tab switches camera. |
+| R | Restart the chapter. |
+
+The tag shows the next available action and relevant items. Let footsteps follow gait and surface. Let the clock fade with distance. Keep mechanical cues distinct from the two knocks and allow a quiet interval for listening.
+
+## Design decisions and portfolio evidence
+
+For a new design decision, give three distinct options and wait for the user's choice. Include pictures before creating a new Blender model. Record the chosen direction here and label unresolved details. A proposal becomes playable only after implementation and verification.
+
+The portfolio targets gameplay programmer and Unity developer roles. Show a mechanic, an edge case and the tested recovery. Good examples include footstep replay, the Keeper's response to cover and noise, and keeping Theo grounded on moving platforms. Credit the original team and distinguish the rework from the [original release](../README.md#my-contribution).

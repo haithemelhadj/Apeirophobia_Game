@@ -1,0 +1,55 @@
+# Apeirophobia · Art direction
+
+[Current state](CURRENT_STATE.md) · [Game design](GAME_DESIGN.md) · [Runtime map](Architecture.md)
+
+Theo should look small enough to disappear behind the furniture. Give the player enough light to see his hands, the object he wants and the risk of reaching it. Leave enough darkness to wonder who else is in the room.
+
+## Visual anchors
+
+The images below are existing project references. The painted concepts describe the intended composition. The Play Mode captures show what the player actually sees. Open the full image when judging proportions or lighting.
+
+| Approved Empty Lift concept | Empty Lift in Unity |
+| --- | --- |
+| ![Two suspended cars over a flooded shaft](References/EmptyLift-Concept.png) | ![Both decks, the gauge and the brake in side view](References/EmptyLift.png) |
+
+Preserve the height difference, the circle of the sheave, the empty space between the cars and the pool of light on the satchel. The Unity version adds a green brake sector, two load indicators and a retractable crossing so players can read the puzzle. Judge the composition with the HUD visible.
+
+| Dormitory · Play Mode | Drowned Pump Room · Play Mode |
+| --- | --- |
+| ![Theo and the original doll chair in cold window light](References/Dormitory.png) | ![The Keeper on a catwalk above Theo in shallow water](References/PumpRoom.png) |
+
+The dormitory sets the scale and the quiet. The pump room shows how to keep that feeling in a larger industrial space. Theo and the Keeper occupy different heights. The orange lantern, red wheel and pale bird have separate silhouettes.
+
+## What carries across rooms
+
+- **Theo.** Keep the navy cap and coat, pale hair, worn shoes and red scarf. The scarf should read against both cool shadows and warm machinery. Give stops, turns and reaches a shift of weight. Let fabric settle after his body. Use hesitation, a backward glance and flinching sparingly.
+- **The Keeper.** Preserve the hunched mass, slow turns, audible weight and low lantern. Its flame carries a compact, round pool of light. The current reading room uses a 1.85 m radius. A camera cutaway must leave gameplay cover intact.
+- **023.** Keep the friend unseen. A second place setting, a knock, a crease in a paper bird or a weight moving alone can carry a scene. Keep the unexplained double unseen as well.
+- **Materials.** Start with worn dark wood, faded fabrics, glazed green tile, chipped enamel, iron, aged brass and damp paper. Put wear at handles, corners, feet and waterlines. Vary roughness by material. Preserve broad shapes at gameplay distance.
+- **Light.** Use blue-green window light and cool haze for depth. Local amber light should have a visible source. Keep the window frames stable as the camera moves. Recess panes, avoid coplanar faces and check transparent effects from both views.
+- **Composition.** Use foreground cover, a clear playable path and background depth. Make repeated furniture tell a story through placement and wear. The original doll and chair stay together. Cloth should rest on the bed and clear the frame.
+- **Reference.** Use Little Nightmares as a reference for scale, restraint and animation timing. Keep the characters, spaces, props and story specific to Apeirophobia.
+
+## Camera and interface
+
+Use the side view to show cause and effect in the same shot. Keep the orbit view usable. Check both sides of a doorway, the foreground path and the view behind tall furniture. Stage changes outside the player's view. Test a quick reversal.
+
+![Theo steps away from the open satchel so both birds remain visible](References/TwoBirds.png)
+
+The satchel is a useful framing test. Let Theo finish the reach, step aside and reveal both birds. Ease back to the playable route. Keep the 021 school tag, pencil mark and contextual action legible without covering the clue. Personal writing uses Koch Antiqua. School records use Lumios Typewriter. Preserve the clear-text toggle and the lantern reveal.
+
+## Approved direction beyond the lift
+
+| C2 · The Listening Wall | C3 · The Landing That Waited |
+| --- | --- |
+| ![Copper speaking tubes under three service doors](References/ListeningWall-Concept.png) | ![Repeated doors, impossible stairs and wet footprints](References/Landing-Concept.png) |
+
+These are concept images. For C2, trace each speaking tube to its door at a glance. For C3, make the prints readable in the wedge of light beneath the door. Check [current state](CURRENT_STATE.md) for implementation status.
+
+## Making and reviewing a model
+
+1. Find the approved picture. For a new model direction, present three visual options and wait for the user's choice. Reuse an approved choice while its scope still matches.
+2. Use Blender MCP. Keep the editable source in [ArtSource](../ArtSource/) and the runtime export under [RollCall art](../Assets/Art/RollCall/). Check scale against Theo, moving pivots, normals, contact points and collision separately.
+3. Use PBR materials appropriate to the model. The service rooms use [Scullery](../Assets/Art/RollCall/Ward/Scullery.shader) with sRGB corner colour, metallic in UV0.x and smoothness in UV0.y. Special values above one select emissive finishes. Preserve those channels on reimport. See [the Keeper material notes](Architecture.md#the-lantern-keeper) for his separate texture setup.
+4. Compare the concept with Play Mode at the entrance, during interaction and after the room changes. Inspect silhouette, hand contact, feet, clipping, flicker, cover and the light source. Record meaningful differences and unresolved problems in [current state](CURRENT_STATE.md).
+5. Update this guide when an approved visual rule or reference changes. Save selected captures under `Docs/References/` and label concepts and gameplay separately. Keep temporary exports and alternate takes out of Git.

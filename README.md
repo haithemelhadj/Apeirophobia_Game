@@ -18,7 +18,11 @@ Beyond the pump room, crouch behind the iron screens and wait for the Keeper to 
 
 **Q** looks back, **N** revisits the trunk letter, **Tab** switches camera and **R** restarts the chapter. While reading, press **L** to lift or lower the trunk letter at the lantern, **Tab** to switch type and **E** to put the paper away. The pencil mark shows the active object. Bed tag 021 tracks the items Theo needs in the current puzzle.
 
-See the [project map](Docs/Architecture.md) and [Play Mode checklist](Docs/Testing.md) for the current work.
+## Continuing the rework
+
+Start with [Current state](Docs/CURRENT_STATE.md) for the last verified gameplay revision and next section. Read [Game design](Docs/GAME_DESIGN.md) for Theo’s story and mechanics, and [Art direction](Docs/ART_DIRECTION.md) for approved concepts and Unity captures. These guides contain story and puzzle spoilers.
+
+Use the [project map](Docs/Architecture.md) and [Play Mode checklist](Docs/Testing.md) during development. Review the three guides at each milestone and [update them alongside the work](Docs/CURRENT_STATE.md#keeping-these-files-current).
 
 ## My contribution
 
