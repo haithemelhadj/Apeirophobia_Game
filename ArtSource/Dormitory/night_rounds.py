@@ -4,24 +4,6 @@ exec((Path(__file__).parent/'ward_mesh.py').read_text())
 import random
 rng=random.Random(23)
 
-# The missing winding thread, brass ratchet and wooden cleat.
-disc(0,0,0,.139,.044,'rim',28)
-disc(.029,0,0,.119,.023,'gold',28)
-disc(.063,0,0,.088,.075,'red',28)
-disc(.102,0,0,.102,.021,'patina',28)
-ring(.116,0,0,.091,.007,'shine')
-disc(.119,0,0,.039,.039,'gold',12)
-for i in range(6):
-    a=i*pi/3
-    disc(.115,.062*sin(a),.062*cos(a),.014,.007,'ink',10)
-box(.147,.062,0,.018,.138,.031,'gold',.006)
-disc(.172,.125,0,.028,.059,'oak',16)
-join('Spool')
-box(0,0,.124,.013,.012,.248,'red')
-ring(0,0,0,.046,.01,'red')
-disc(0,0,.058,.02,.029,'gold',12,False)
-join('LoopPull')
-
 # A rolling book bin and the book return bridge. Both leave a clear landing.
 def shelf(z):
     box(0,0,z,1.366,.846,.064,'wood',.008)

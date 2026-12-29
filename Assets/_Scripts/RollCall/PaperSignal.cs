@@ -3,14 +3,14 @@ using UnityEngine.InputSystem;
 
 namespace Apeirophobia.RollCall
 {
-    // Crossing a doorway changes the room only after the player gets a reply.
+    // The two knocks are separated by the threshold. Only the empty room calls Theo.
     public sealed class PaperSignal : MonoBehaviour
     {
         public Transform bird, cord;
         public GameObject foldedNote;
         public Light glow;
         public Transform[] beds; // The three footboards, in corridor order.
-        public enum Chapter { Sealed, Thread, Lowered, Carrying, Replied, Alone, Waiting, Present }
+        public enum Chapter { Sealed, Lowered, Carrying, Replied, Alone, Waiting, Present }
         public Chapter Stage { get; private set; }
         public bool Reading { get; private set; }
         public int Room => Stage >= Chapter.Alone ? 2 : 0;
@@ -29,8 +29,8 @@ namespace Apeirophobia.RollCall
         [Header("Dormitory sounds")]
         public AudioClip railTap, hollowTap, theoKnock, rustle;
         AudioClip breath;
-        float enteredAt, waitedAt, answeredAt;
-        bool called, lookedBack;
+        float enteredAt, waitedAt, answeredAt, moonAt;
+        bool lookedBack;
         Vector3 landing, threadStart, releasePoint;
         Quaternion releaseRotation;
         float offer;
@@ -40,14 +40,15 @@ namespace Apeirophobia.RollCall
         bool checkedPassage, approached;
         const int Moon = 1, Boards = 2;
 
-        const float FirstKnock = .91f, SecondKnock = 2.24f;
+        const float FirstKnock = .91f;
         float ReplyAge => Time.time - replyTime;
-        float SinceAnswer => Stage == Chapter.Replied && knocks == 2 ? ReplyAge - SecondKnock : 0;
-        public bool NextRoomEmpty => Stage == Chapter.Replied && knocks == 2;
-        public bool HoldClock => Room == 2 || (Stage == Chapter.Replied && ReplyAge < SecondKnock + 1.05f);
+        float SinceAnswer => Stage == Chapter.Alone && knocks == 2 ? Time.time - moonAt : 0;
+        public bool NextRoomEmpty => Stage == Chapter.Replied && knocks == 1;
+        public bool HoldClock => Room == 2 || (Stage == Chapter.Replied && ReplyAge < FirstKnock + 1.05f);
         public float Arrival => Stage == Chapter.Alone ? Mathf.SmoothStep(1, 0, (Time.time - enteredAt) / 1.45f) : 0;
         float WaitAge => Time.time - waitedAt;
-        public const float KnockInterval = SecondKnock - FirstKnock;
+        // Later rooms still echo the original two-beat rhythm.
+        public const float KnockInterval = 1.33f;
         bool Listening => Stage == Chapter.Waiting && WaitAge < KnockInterval + 1.35f;
         public float LookForFriend => Stage == Chapter.Waiting ?
             Mathf.SmoothStep(0, 1, (WaitAge - .38f) / 1.04f) *
@@ -96,7 +97,7 @@ namespace Apeirophobia.RollCall
 
         public void Restart()
         {
-            called = lookedBack = false;
+            lookedBack = false;
             railSource.Stop();
             moonSource.Stop();
             Stage = Chapter.Sealed;
@@ -119,18 +120,10 @@ namespace Apeirophobia.RollCall
         public void DrawerOpened()
         {
             if (Stage != Chapter.Sealed) return;
-            Stage = Chapter.Thread;
+            Stage = Chapter.Lowered;
             foldedNote.SetActive(false);
             sounds.PlayOneShot(rustle, .65f);
             Reading = true;
-        }
-
-        public void FreeThread()
-        {
-            if (Stage != Chapter.Thread) return;
-            Stage = Chapter.Lowered;
-            sounds.PlayOneShot(rustle, .48f);
-            Say("The bird dropped. Now I need the trunk.");
         }
 
         public void SlippedThrough()
@@ -156,6 +149,7 @@ namespace Apeirophobia.RollCall
         {
             if (Stage == Chapter.Replied)
             {
+                if (knocks == 0) KnockAtBoards();
                 Stage = Chapter.Alone;
                 glow.enabled = false;
                 bird.gameObject.SetActive(false);
@@ -164,32 +158,26 @@ namespace Apeirophobia.RollCall
                 expires = 0;
             }
             else if (Stage == Chapter.Carrying) Say("Which window did they board up?");
-            else if (Stage == Chapter.Sealed) Say("That green trunk again. My scarf thread is caught in it.");
+            else if (Stage == Chapter.Sealed) Say("Back where I started.");
             else if (Stage == Chapter.Lowered) Say("I could reach it if I stood on the trunk.");
-            else if (Stage == Chapter.Alone || Stage == Chapter.Waiting) Say("Twenty-one?", 2.6f);
+            else if (Stage == Chapter.Alone && knocks == 2) Say("The moon. My bed.", 2.6f);
         }
 
         public void Offer(float amount) => offer = amount;
 
         public void TouchBed()
         {
-            if (Stage == Chapter.Alone && selectedBed == Moon)
+            if (Stage == Chapter.Alone && knocks == 2 && selectedBed == Moon)
             {
                 // His half of the signal. Leave the other child's beat empty.
                 Stage = Chapter.Waiting;
+                glow.enabled = false;
                 waitedAt = Time.time;
                 expires = 0;
                 moonSource.PlayOneShot(theoKnock, .88f);
                 return;
             }
-            if (!Carrying) return;
-            if (selectedBed != Boards)
-            {
-                sounds.PlayOneShot(theoKnock, .33f);
-                Say(selectedBed == Moon ? "That crescent is mine. I slept here." :
-                    "No reply. This window still opens.");
-                return;
-            }
+            if (!Carrying || selectedBed != Boards) return;
             releasePoint = bird.position;
             releaseRotation = bird.rotation;
             Stage = Chapter.Replied;
@@ -215,34 +203,33 @@ namespace Apeirophobia.RollCall
             Say("Present.", 2.5f);
         }
 
+        void KnockAtBoards()
+        {
+            knocks = 1;
+            railSource.Play();
+            gait.HearSound(beds[Boards].position, 5f, .32f, scripted: true);
+        }
+
         public void Tick(float dt)
         {
             if (Reading) return;
             if (Stage == Chapter.Lowered) lowerTime += dt;
-            if (Stage == Chapter.Alone && !called && Time.time - enteredAt > 1.5f &&
-                Mathf.Abs(transform.position.z - beds[Moon].position.z) < 4.5f)
+            if (Stage == Chapter.Replied && knocks == 0 && ReplyAge >= FirstKnock)
+                KnockAtBoards();
+            if (Stage == Chapter.Alone && knocks == 1 && Time.time - enteredAt >= .86f)
             {
-                called = true;
-                Say("Twenty-one?", 2.85f);
+                knocks = 2;
+                moonAt = Time.time;
+                glow.enabled = true;
+                moonSource.Play();
+                gait.HearSound(beds[Moon].position, 12f, .73f, scripted: true);
+                Say("That came from my bed. Twenty-one.", 3.45f);
             }
             if (Stage == Chapter.Waiting && !lookedBack && WaitAge > KnockInterval - .46f)
             {
                 lookedBack = true;
                 // Aim the listening pose at the gap. Neither bed actually replies.
                 if (!contact.Busy) gait.HearSound(beds[Boards].position, 7f, .06f, scripted: true);
-            }
-            if (Stage != Chapter.Replied || knocks >= 2) return;
-            if (knocks == 0 && ReplyAge >= FirstKnock)
-            {
-                railSource.Play();
-                gait.HearSound(beds[Boards].position, 5f, .32f, scripted: true);
-                knocks = 1;
-            }
-            else if (knocks == 1 && ReplyAge >= SecondKnock)
-            {
-                moonSource.Play();
-                gait.HearSound(beds[Moon].position, 12f, .73f, scripted: true);
-                knocks = 2;
             }
         }
 
@@ -256,12 +243,12 @@ namespace Apeirophobia.RollCall
                 {
                     Reading = false;
                     sounds.PlayOneShot(rustle, .43f);
-                    if (!approached) Say("Red thread on the footboards. I remember this game.", 3.2f);
+                    if (!approached) Say("The bird dropped. I could reach it from the trunk.", 3.2f);
                     approached = true;
                 }
                 return true;
             }
-            if (Stage != Chapter.Sealed && (Stage != Chapter.Replied || knocks == 2) && !Listening && !Answered && !contact.Busy && keys != null && keys.nKey.wasPressedThisFrame)
+            if (Stage != Chapter.Sealed && Stage < Chapter.Replied && !Listening && !Answered && !contact.Busy && keys != null && keys.nKey.wasPressedThisFrame)
             {
                 Reading = true;
                 return true;
@@ -272,13 +259,13 @@ namespace Apeirophobia.RollCall
         public bool TryBed(Keyboard keys)
         {
             if (!Carrying && Stage != Chapter.Alone && Stage != Chapter.Waiting) return false;
-            if (Listening) return false;
+            if (Listening || (Stage == Chapter.Alone && (knocks != 2 || SinceAnswer < .44f))) return false;
             for (int i = 0; i < beds.Length; i++)
             {
-                if (!Carrying && i != Moon) continue;
+                if (i != (Carrying ? Boards : Moon)) continue;
                 Vector3 offset = transform.position - beds[i].position;
                 if (offset.x < 0 || offset.x > 1.48f || Mathf.Abs(offset.z) > 1.04f) continue;
-                Prompt = Carrying ? "E    Offer the bird" : Stage == Chapter.Alone ? "E    Knock once" : "E    Answer";
+                Prompt = Carrying ? "E    Offer the bird" : Stage == Chapter.Alone ? "E    Knock back" : "E    Answer";
                 if (keys == null || !keys.eKey.wasPressedThisFrame) return false;
                 selectedBed = i;
                 contact.StartBed(beds[i].position, Stage == Chapter.Waiting);
@@ -289,16 +276,14 @@ namespace Apeirophobia.RollCall
 
         public string Hint()
         {
-            Vector3 here = transform.position;
             if (Stage == Chapter.Present) return Thought == null ? "Walk into the light." : null;
             if (Stage == Chapter.Replied)
-                return SinceAnswer >= 3.1f ? "Through the doorway. One more time." : null;
+                return NextRoomEmpty && ReplyAge >= FirstKnock + .85f ? "Through the doorway." : null;
             if (Stage == Chapter.Alone || Stage == Chapter.Waiting)
                 return Time.time - enteredAt > 14f && !Listening && Thought == null ? "My bed. The one with the moon." : null;
-            if (Stage == Chapter.Thread || Stage == Chapter.Carrying) return "N    Read the note";
+            if (Stage == Chapter.Carrying) return "The boarded window.     N    Note";
             if (Stage == Chapter.Lowered && CanCatch) return "I can reach it from the lid.";
             if (Stage == Chapter.Lowered) return lowerTime < 19f ? "N    Read the note" : "If I could get the trunk underneath it…      N    Note";
-            if (here.z > 4.2f && here.z < 8.6f) return "My thread. It’s caught in the green trunk.";
             return null;
         }
 
@@ -309,7 +294,7 @@ namespace Apeirophobia.RollCall
             float t = Time.time;
             if (Stage <= Chapter.Lowered)
             {
-                float drop = Stage <= Chapter.Thread ? 0 : Mathf.SmoothStep(0, 1, lowerTime / .86f);
+                float drop = Stage == Chapter.Sealed ? 0 : Mathf.SmoothStep(0, 1, lowerTime / .86f);
                 Vector3 offset = Vector3.up * ((1 - drop) * .88f + .015f * Mathf.Sin(t * 2.1f));
                 cord.position = threadStart + offset;
                 bird.position = landing + offset;
@@ -339,6 +324,13 @@ namespace Apeirophobia.RollCall
                 bird.localScale = Vector3.one * .83f;
             }
             if (!glow.enabled) return;
+            if (Stage == Chapter.Alone)
+            {
+                // Let the crescent catch the light until Theo answers it.
+                glow.transform.position = beds[Moon].position + new Vector3(.31f,.095f,0);
+                glow.intensity = .22f + .56f*Mathf.Exp(-3.2f*SinceAnswer) + .052f*Mathf.Sin(3*SinceAnswer);
+                return;
+            }
             glow.transform.position = bird.position + new Vector3(.14f,.14f,-.13f);
             glow.intensity = Stage == Chapter.Replied
                 ? .08f + (knocks == 1 ? .11f * Mathf.Exp(-9 * (ReplyAge - FirstKnock)) : 0)

@@ -17,6 +17,7 @@ namespace Apeirophobia.RollCall
         public CopyRoom copyRoom;
         public CounterweightRoom balance;
         public NightRounds rounds;
+        public DormitoryKeepsakes keepsakes;
         [Min(8)] public float length = 18f;
 
         public int Pass { get; private set; }
@@ -53,6 +54,7 @@ namespace Apeirophobia.RollCall
             if (contact) contact.Initialize(movement, gait, theo);
             signal = GetComponent<PaperSignal>();
             signal.Initialize(contact, theo, gait);
+            keepsakes.Initialize(theo,room,ShowRoom);
             letter = new FoldedLetter(lettering);
             orbit.Initialize(view);
             spawn = transform.position;
@@ -95,7 +97,8 @@ namespace Apeirophobia.RollCall
             copyRoom.ResetRoom();
             balance.ResetRoom();
             signal.Restart();
-            rounds.ResetRounds(signal,MoveOrigin);
+            rounds.ResetRounds(MoveOrigin);
+            keepsakes.Restart();
             if (contact) contact.ResetProps();
             movement.ResetPose();
             orbit.ResetView();
@@ -120,7 +123,8 @@ namespace Apeirophobia.RollCall
 
         void ShowRoom()
         {
-            int current = signal.Room;
+            int current = signal.Room == 0 && keepsakes.Remembered ? 1 : signal.Room;
+            keepsakes.gameObject.SetActive(current < 2);
             before.Show(current, false);
             room.Show(current, Answered);
             after.Show(current, false);
@@ -162,8 +166,10 @@ namespace Apeirophobia.RollCall
                             keys.wKey.ReadValue() - keys.sKey.ReadValue());
             gait.focus = Answered ? library.readingRoom.Focus : signal.Room == 2 ? room.theoBed : null;
             bool crouch = keys != null && (keys.cKey.isPressed || keys.leftCtrlKey.isPressed);
-            bool acting = contact.Tick(keys, dt);
-            if (!Answered && rounds.Tick(movement,contact,keys,dt)) return;
+            bool seeking = signal.Stage == PaperSignal.Chapter.Sealed;
+            bool acting = contact.Tick(keys, dt, keepsakes.HasKey);
+            if (!Answered && rounds.Tick(movement,contact,(seeking && keepsakes.OnWatch) || signal.Carrying,dt)) return;
+            if (seeking && keepsakes.Tick(transform.position,keys,contact,!acting && !crouch && movement.CrouchAmount == 0,dt)) return;
             if (!acting && !crouch && movement.CrouchAmount == 0) acting = signal.TryBed(keys);
             if (!Answered && signal.Answered)
             {
@@ -336,11 +342,13 @@ namespace Apeirophobia.RollCall
                 }
                 bool inStacks = Answered && transform.position.z >= room.transform.position.z + length;
                 bool beyond = inStacks && stacks.Stage != ClosedStacks.Passage.Shut && transform.position.z > library.end.position.z;
-                string line = beyond ? balance.Message ?? stacks.Thought : inStacks ? library.Memory : signal.Thought;
+                bool seeking = signal.Stage == PaperSignal.Chapter.Sealed;
+                string line = beyond ? balance.Message ?? stacks.Thought : inStacks ? library.Memory :
+                    seeking ? keepsakes.Thought ?? signal.Thought : signal.Thought;
                 if (line != null) Caption(.13f, line, text, 1);
                 string instruction = beyond ? balance.Prompt ?? copyRoom.Prompt ?? library.routes.Prompt ?? stacks.Prompt
                     : inStacks ? library.routes.Prompt ?? library.Prompt
-                    : contact.Prompt ?? signal.Prompt ?? rounds.Prompt ?? signal.Hint();
+                    : contact.Prompt ?? signal.Prompt ?? (seeking ? keepsakes.Prompt : null) ?? rounds.Prompt ?? signal.Hint();
                 if (!string.IsNullOrEmpty(instruction))
                     Caption(.89f, instruction, text, 1);
                 if (age < 7 && signal.Stage == PaperSignal.Chapter.Sealed && instruction == null && line == null)

@@ -17,19 +17,25 @@ Open `Assets/_Scenes/Gameplay/RollCall.unity` directly. Its authored roots separ
 
 ### Library interactions
 
-`LibraryThreshold` owns the book and gates the progression from the shelf to the table, chair 023 and the right page. `ReadingRoom` uses the interval from `PaperSignal` so the same two knocks are recognizable across rooms. `TheoContact.StartReach` invokes a callback at hand contact and can step Theo out of a recess before returning control. The reading sequence pauses outside the table area until Theo returns. The borrowing card is optional.
+`LibraryThreshold` owns the book and gates the progression from the shelf to the table, chair 023 and the right page. `ReadingRoom` uses the original 1.33-second interval for its pair of knocks. `TheoContact.StartReach` invokes a callback at hand contact and can step Theo out of a recess before returning control. The reading sequence pauses outside the table area until Theo returns. The borrowing card is optional.
 
 Run `ArtSource/Audio/reading_room.py` with Python, NumPy and SciPy to regenerate the draft and chair scrape. Run `ArtSource/Dormitory/keepsakes.py` in Blender 5 background mode to regenerate the enamel tags, bobbin and wax.
 
-### Red thread and night rounds
+### Small treasures and night rounds
 
-After the drawer opens, `PaperSignal` waits in the Thread chapter. `NightRounds` handles the moving lamp, three footboard reels and the order on the letter. Each correct pull turns a reel and changes its glow from red to amber. A wrong pull restarts the sequence, counting a new first pull immediately. Once linked, the original trunk push and bird climb become available. The patrol returns while Theo carries the bird. Crouching and the narrow strip at the footboards give cover. Running makes the lamp detect him farther away. Getting caught sends him to the edge of the patrol without losing the bird or his progress.
+`DormitoryKeepsakes` places a wooden engine, a humming top and a sailboat in three parts of the dormitory. Each run shuffles the toys and chooses one authored spot per area. The placement stays fixed through patrol catches and doorway crossings. Each pickup uses the hand contact callback and recalls a different moment.
+
+After the third recollection, `RollCall` shows the existing intermediate state of the dormitory. The first bed gives way to the original `WaitingChair`, including the doll. The key position comes from that chair’s collider. Reaching under the doll gives Theo the key. `TheoContact` checks for it before letting him unlock the trunk. Opening the drawer reveals the letter and lowers the bird.
+
+`NightRounds` starts the inspection lamp after the first pickup. It stops when the drawer opens and resumes while Theo carries the bird. Getting caught sends him back to cover without losing his finds. The low route along the footboards and crouching protect him.
+
+Offering the bird triggers one knock at bed 023. The moon bed stays silent until Theo crosses a doorway and enters the empty ward. A single knock from 021, a lit crescent and a movement of the mobile cue Theo to knock back. Silence follows before he can answer roll call. Neither returning to the doorway nor waiting at the old bed replays the knock.
 
 ### Book clasp and return carts
 
 `LibraryRoutes` owns the lock, seating strip and two crossings. `LibraryThreshold` still owns the red book and reading-room story. While inspecting the plan or turning the wheels, input goes to the page and stops moving Theo. Opening the clasp resumes the original pickup animation. The carts use the same hand and climb animation as the dormitory trunk. The bridge clearance and Theo’s headroom check keep him crouched underneath. The cart and bridge in the second bay exchange positions during the fold. Foreground obstacles fade when they block the camera.
 
-Regenerate the reels, carts and clasp from `ArtSource/Dormitory/night_rounds.py` with Blender 5 in background mode. Keep each cart’s width, clearance and landing distances in sync with the scene colliders.
+Regenerate the toys and key with `ArtSource/Dormitory/small_treasures.py`. The chair and doll still use the original NightWard mesh. Regenerate the carts and clasp from `ArtSource/Dormitory/night_rounds.py` with Blender 5 in background mode. Keep each cart’s width, clearance and landing distances in sync with the scene colliders.
 
 ### Closed stacks
 
@@ -45,7 +51,7 @@ Regenerate the doorway, staircase, window, enamel sign and lamp with `ArtSource/
 
 ### Counterweights
 
-`CounterweightRoom` takes over at the doors beyond the two desks. Both stations have a moving treadle, a pilot light, a brass grille and a counterweight. Either station can be first. A reach makes the first knock on hand contact. The reply follows the dormitory interval. As Theo leaves, the plate comes back up briefly before the listener takes over, using the last shoe sample and pitch from Theo’s approach. The other plate opens the door when both weights are down. The mechanism latches until restart, so Theo can leave his plate and backtrack safely.
+`CounterweightRoom` takes over at the doors beyond the two desks. Both stations have a moving treadle, a pilot light, a brass grille and a counterweight. Either station can be first. A reach makes the first knock on hand contact. The reply follows the reading room interval. As Theo leaves, the plate comes back up briefly before the listener takes over, using the last shoe sample and pitch from Theo’s approach. The other plate opens the door when both weights are down. The mechanism latches until restart, so Theo can leave his plate and backtrack safely.
 
 The empty chair moves as a unit with the red scarf and the optional slip. Reading it is independent of progression. The room has no second actor. Regenerate the models with `ArtSource/Dormitory/counterweight.py` in Blender 5 background mode.
 

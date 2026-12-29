@@ -16,7 +16,7 @@ namespace Apeirophobia.RollCall
         {
             hand = font;
             ledger = register;
-            paper = new Texture2D(W, H, TextureFormat.RGBA32, true) {name = ledger ? "Library slip" : "Red thread"};
+            paper = new Texture2D(W, H, TextureFormat.RGBA32, true) {name = ledger ? "Library slip" : "Under the rabbit"};
             Color32[] pixels = new Color32[W * H];
             var rng = new System.Random(21);
             for (int y = 0; y < H; ++y)
@@ -139,14 +139,14 @@ namespace Apeirophobia.RollCall
             else
             {
                 Write("Theo,",0);
-                Write("Pull the red loops in order.",1);
-                Write("Boards, open window, moon.",2);
+                Write("I knew you’d remember",1);
+                Write("who kept our key.",2);
                 ink.normal.textColor=new Color(.49f,.117f,.058f);
-                Write("Send me the bird where",3);
-                Write("the window is boarded up.",4);
+                Write("Send me the bird where",4);
+                Write("the window is boarded up.",5);
                 ink.normal.textColor=new Color(.18f,.125f,.087f);
-                Write("I’ll knock twice.",6);
-                Write("We’ll answer together.",7);
+                Write("One knock here.",6);
+                Write("One beyond the door.",7);
             }
             GUI.matrix=Matrix4x4.TRS(new Vector3(w*.5f,h*.894f,0),Quaternion.identity,Vector3.one*scale);
             hint.normal.textColor=new Color(1,.91f,.74f);

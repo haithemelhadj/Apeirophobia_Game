@@ -127,7 +127,7 @@ namespace Apeirophobia.RollCall
         public bool UnderBird => trunk.transform.position.z >= home.z + pushLimit - .085f;
         bool CanPush => trunk.transform.position.z < home.z + pushLimit - .001f;
 
-        public bool Tick(Keyboard keys, float dt)
+        public bool Tick(Keyboard keys, float dt, bool hasKey)
         {
             Prompt = null;
             if (dt <= 0) return action != Action.None;
@@ -151,10 +151,21 @@ namespace Apeirophobia.RollCall
             float side = -Mathf.Sign(offset.z);
             float distance = Mathf.Abs(offset.z);
             if (Mathf.Abs(offset.x) > .49f || distance < .53f || distance > 1.18f + (opened ? DrawerTravel : 0)) return false;
+            if (!unlocked && !hasKey)
+            {
+                Prompt = "Locked. Where did I hide the key?";
+                return false;
+            }
             if (side < 0)
             {
                 if (opened) { Prompt = "Close the drawer on the other side."; return false; }
-                Prompt = signal && signal.CanCatch ? "Space    Climb up for the bird" : "Space    Climb over";
+                Prompt = !unlocked ? "The keyhole is on the other side." : signal && signal.CanCatch ? "Space    Climb up for the bird" : "Space    Climb over";
+            }
+            else if (!unlocked)
+            {
+                Prompt = "E    Unlock the green trunk";
+                if (use) Begin(Action.Unlatch, reach, side);
+                return action != Action.None;
             }
             else if (opened)
             {
@@ -167,12 +178,12 @@ namespace Apeirophobia.RollCall
                 Prompt = signal && signal.CanCatch ? "Space    Climb up for the bird" :
                     signal && signal.Stage == PaperSignal.Chapter.Lowered ?
                     "Hold F   Push     Space   Climb over" :
-                    (unlocked ? "E   Pull drawer" : "E   Release clasp")
+                    "E   Pull drawer"
                     + (CanPush ? "     Hold F   Push" : "") + "     Space   Climb over";
-                if (use) Begin(unlocked ? Action.Open : Action.Unlatch, unlocked ? pull : reach, side);
+                if (use) Begin(Action.Open, pull, side);
                 else if (CanPush && keys.fKey.isPressed) Begin(Action.Push, push, side);
             }
-            if (action == Action.None && keys.spaceKey.wasPressedThisFrame)
+            if (unlocked && action == Action.None && keys.spaceKey.wasPressedThisFrame)
                 Begin(Action.Climb, climb, side);
             return action != Action.None;
         }
