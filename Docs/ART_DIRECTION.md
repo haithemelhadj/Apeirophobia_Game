@@ -38,13 +38,19 @@ Use the side view to show cause and effect in the same shot. Keep the orbit view
 
 The satchel is a useful framing test. Let Theo finish the reach, step aside and reveal both birds. Ease back to the playable route. Keep the 021 school tag, pencil mark and contextual action legible without covering the clue. Personal writing uses Koch Antiqua. School records use Lumios Typewriter. Preserve the clear-text toggle and the lantern reveal.
 
-## Approved direction beyond the lift
+The [original lift exit capture](References/LiftExit.png) records the lighting and scale before the landing opened into the Listening Wall.
+
+## The Listening Wall and the landing
 
 | C2 · The Listening Wall | C3 · The Landing That Waited |
 | --- | --- |
 | ![Copper speaking tubes under three service doors](References/ListeningWall-Concept.png) | ![Repeated doors, impossible stairs and wet footprints](References/Landing-Concept.png) |
 
-These are concept images. For C2, trace each speaking tube to its door at a glance. For C3, make the prints readable in the wedge of light beneath the door. Check [current state](CURRENT_STATE.md) for implementation status.
+Both images above are approved concepts. The capture below shows C2 in Play Mode. Keep the gauge clear of the high railing, the low crawl path in front of the stairs and the door lamps visible above the horns. The Keeper crosses behind the balustrade. Look for the pale bird at Theo’s height.
+
+![Listening Wall with the three horns and the Keeper in Unity](References/ListeningWall.png)
+
+For C3, make the prints readable in the wedge of light beneath the door. Check [current state](CURRENT_STATE.md) for implementation status.
 
 ## Making and reviewing a model
 

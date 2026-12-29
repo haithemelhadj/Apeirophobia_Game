@@ -113,9 +113,19 @@ The Keeper patrols the raised walkway using the elevated route in `LanternKeeper
 
 The brake controls one shared displacement. The two decks move in opposite directions and their heights always add up to 5.92 metres. The dial shows how far apart they are. Releasing the brake within 0.22 metres of mid-travel aligns the decks and sends the gangway forward. Missing that window rewinds the lift and preserves both weights. The ride uses authored movement while the deck colliders are disabled. Player control resumes when the surfaces are flush.
 
-The satchel on the far car reveals the other bird. The gangway retracts and the car rises to a ladder. The upper landing is the current end of the chapter.
+The satchel on the far car reveals the other bird. The gangway retracts and the car rises to a ladder. The upper landing opens onto the Listening Wall.
 
 `ArtSource/EmptyLift` contains the Blender file and export script. The models share the scullery PBR shader. Corner colours supply the albedo and the first UV channel stores metallic and smoothness values. The bridge mesh faces the side camera. Its child collider must keep its long axis along world Z.
+
+### The Listening Wall
+
+`PromisePassage` transfers control from the lift to `ListeningWall` on the upper landing. The three horn indices follow the physical left-to-right layout. Each index selects the horn, its resonance source, the connected upper door, its lamp and the Keeper’s inspection target. Keep those arrays in the same order.
+
+Refitting the sleeve sends the first pressure pulse to door 023. A knock elsewhere redirects the Keeper. His first inspection lasts up to 22 seconds including travel. Repeated use of one outlet subtracts three seconds per repeat down to 13 seconds. Running on the upper walkway breaks the distraction. A catch there keeps the repaired pipe and returns Theo to the foot of the stairs. The stair traversal switches collision between the gallery and the lower aisle.
+
+The return valve enables the listening puzzle. The three replies follow the tap after 0.14, 0.74 and 1.33 seconds. The last interval matches the reading room. A bit mask tracks tested horns regardless of order. After all three, E repeats a test and F commits an answer. A wrong answer preserves the mask. The true reply fires at the start of the reach, before hand contact. Returning to the lit door and interacting ends this playable section.
+
+[ListeningWall.blend](../ArtSource/ListeningWall/ListeningWall.blend) and [listening_wall.py](../ArtSource/ListeningWall/listening_wall.py) contain the editable scene and mesh exporter. [pipe_ring.py](../ArtSource/ListeningWall/pipe_ring.py) synthesizes the copper resonance in BrassReturn.wav. The scene layers it over the existing knock sounds.
 
 ### Theo’s movement sounds
 

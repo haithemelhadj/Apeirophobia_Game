@@ -16,6 +16,8 @@ At the intake, use **E** at the red wheel. Step toward the foreground with **S**
 
 Beyond the pump room, crouch behind the iron screens and wait for the Keeper to turn away. Use **E** to carry each weight to the lift. Hold **F** by the brake and release when the needle enters the green band. Cross the bridge and check the satchel.
 
+At the Listening Wall, follow the hiss. Hold **C** to pass under the low pipe, then **E** to take the missing sleeve and refit it. Use the speaking tubes to distract the Keeper. **Space** takes the stairs. Once the return valve is open, listen to each pipe. Use **E** to replay a knock and **F** to answer.
+
 **Q** looks back, **N** revisits the trunk letter, **Tab** switches camera and **R** restarts the chapter. While reading, press **L** to lift or lower the trunk letter at the lantern, **Tab** to switch type and **E** to put the paper away. The pencil mark shows the active object. Bed tag 021 tracks the items Theo needs in the current puzzle.
 
 ## Continuing the rework
