@@ -19,7 +19,7 @@ namespace Apeirophobia.RollCall
         public float pushLimit = 1.35f;
         PaperSignal signal;
         Vector3 bedTarget;
-        bool touched, catching;
+        bool touched, catching, sounded;
         System.Action onContact;
         Vector3 stepAway;
         public float AnswerFocus
@@ -206,7 +206,7 @@ namespace Apeirophobia.RollCall
             action = next;
             clip = motion;
             elapsed = progress = release = 0;
-            releasing = touched = false;
+            releasing = touched = sounded = false;
             catching = next == Action.Climb && signal && signal.CanCatch;
             Prompt = "";
         }
@@ -246,6 +246,13 @@ namespace Apeirophobia.RollCall
             float phase = t, grip = 0, spread = 0, fold = 0;
             Vector3 anchor = Vector3.zero;
             bool complete = t >= 1 && (action != Action.Bed || stepAway == Vector3.zero);
+            if (!sounded && t >= .36f && action != Action.Bed)
+            {
+                sounded = true;
+                if (action == Action.Unlatch) gait.Foley.Click();
+                if (action == Action.Open || action == Action.Close || action == Action.Push) gait.Foley.Slide();
+                if (action == Action.Squeeze || action == Action.Climb) gait.Foley.Cloth(.45f);
+            }
             switch (action)
             {
                 case Action.Bed:

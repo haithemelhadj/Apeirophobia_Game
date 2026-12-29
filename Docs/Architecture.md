@@ -23,11 +23,19 @@ Run `ArtSource/Audio/reading_room.py` with Python, NumPy and SciPy to regenerate
 
 ### Closed stacks
 
-`ClosedStacks` lives under the library in the Roll Call scene. The arch and repeat markers define one bay. Crossing the second marker moves Theo back by the distance between the two, retaining his speed, camera offset and overshoot. The reading room remains reachable. A shelf closes across the route while off camera. Stop, wait for the trailing footfall and look back to release it. The passage ends beyond the last doors.
+`ClosedStacks` lives under the library in the Roll Call scene. The arch and repeat markers define one bay. Crossing the second marker moves Theo back by the distance between the two, retaining his speed, camera offset and overshoot. The reading room remains reachable. A shelf closes across the route while off camera. Stop, wait for the trailing footfall and look back to release it. The last doors open onto the copy room.
 
 The sound sources track actual distance travelled and time at rest. The second cadence has gaps and falls silent when Theo looks back. There is no pursuer model or pathfinding agent. The rear bookcase moves within its recess and the blocking case retracts before it pivots. Check these clearances when resizing the gallery.
 
-Regenerate the doorway, staircase, window, enamel sign and lamp with `ArtSource/Dormitory/closed_stacks.py` in Blender 5 background mode. `ArtSource/Audio/stack_audio.py` creates the shoe variations and carriage sound with NumPy and SciPy.
+Regenerate the doorway, staircase, window, enamel sign and lamp with `ArtSource/Dormitory/closed_stacks.py` in Blender 5 background mode. `ArtSource/Audio/stack_audio.py` creates the unseen follower’s heavy heels and the carriage sound with NumPy and SciPy.
+
+### The copy room
+
+`CopyRoom` listens for Theo’s last six footfalls past the double doors. It remembers the clips, pitches, levels and times, with no microphone input. When Theo stops by the second or third window, the steps move through the three panes. Intervals are limited to 0.15–0.85 seconds. The shutter rises after the last step. The second reading lamp comes on and one more footfall plays ahead. Both desks carry 021. The room contains no second character. Regenerate the cabinets, windows, lamps and number plates with `ArtSource/Dormitory/copy_room.py` in Blender 5.
+
+### Theo’s movement sounds
+
+`Resources/TheoFoley.prefab` supplies both controllers with six shoe variations per gait, two coat sounds and handling cues. The shoe and coat samples in `Assets/Audio/RollCall/Theo` were edited from original Sound-generated Foley takes. Tune the overall level on the prefab. In Roll Call, `TheoGait` checks foot plants against actual travel before wrapping the corridor. The runner softens the shoes. The original Rigidbody controller uses grounded horizontal travel and the configured speed for each gait. Each foot has its own voice so a pitch change leaves the previous step’s tail intact.
 
 ## Original scene flow
 

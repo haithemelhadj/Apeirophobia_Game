@@ -81,10 +81,13 @@ public class PlayerMovementTest1 : MonoBehaviour
         CurrMaxMoveSpeed = walkSpeed;
 
     }
+    private Apeirophobia.RollCall.TheoFoley footsteps;
+    private Vector3 previousStepPosition;
+
     private void Start()
     {
-
-        //PauseMenu.SetActive(false);
+        footsteps = Apeirophobia.RollCall.TheoFoley.Attach(transform);
+        previousStepPosition = transform.position;
     }
 
     private void Update()
@@ -603,6 +606,15 @@ public class PlayerMovementTest1 : MonoBehaviour
     private void LateUpdate()
     {
         LedgeGrabBugFix();
+        Vector3 delta = transform.position - previousStepPosition;
+        previousStepPosition = transform.position;
+        delta.y = 0;
+        bool crouched = playerState == Pstate.crouching;
+        bool onFoot = isGrounded && playerState != Pstate.hanging && playerState != Pstate.climbing;
+        float speed = Vector3.ProjectOnPlane(rb.linearVelocity, Vector3.up).magnitude;
+        bool running = !crouched && speed > walkSpeed * 1.13f;
+        float pace = crouched ? CrouchSpeed : running ? SprintSpeed : walkSpeed;
+        footsteps.Legacy(delta.magnitude, pace, running, crouched, onFoot);
     }
 
     private void LedgeGrabBugFix()

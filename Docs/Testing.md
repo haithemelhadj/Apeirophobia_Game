@@ -25,7 +25,9 @@ Wait for completed or up_to_date. Require compilationFailed false. Capture the i
 9. Approach the lit doors. After the panels slide apart, walk under the 023 sign. Pause in the moonlight and listen for one more step. Try moving slowly, sprinting and crouching.
 10. Continue past the first staircase. Check the shelf sliding behind Theo and the lights going out. Cross the next arch, then the one beyond it. The third crossing should return Theo to the second bay. Look up at the table and chairs.
 11. Walk into the blocking bookcase. After Theo stops and hears the other step, press Q or turn to look back. The bookcase should clear the aisle and rotate against the wall. Check the exit in both camera modes. The final sound should come from ahead.
-12. Leave through the far end and use R to restart. Confirm the doors are shut, ceiling furniture is hidden and the first carriage and lamps have reset. Check that the library is hidden, both candles are reset and the card is overdue on the next visit. Check the Unity console for new errors.
+12. Cross the double doors into the copy room. Change pace and stop by the second or third frosted window. Check that the windows answer in order, repeating Theo’s last six steps, including the quiet ones. Try walking into the grille without releasing the key. His own shoes should fall silent when blocked.
+13. Wait for the shutter to rise and the second lamp to turn on. Cross the grille and listen for one familiar shoe ahead. Check both 021 plates, both camera modes and the absence of a visible follower.
+14. Leave past the two desks and use R to restart. Check the grille is down and the second lamp dark. Confirm the doors are shut, ceiling furniture is hidden and the first carriage and lamps have reset. Check that the library is hidden, both candles are reset and the card is overdue on the next visit. Check the Unity console for new errors.
 
 ## Regression checklist
 
@@ -38,6 +40,10 @@ Wait for completed or up_to_date. Require compilationFailed false. Capture the i
 | Chase | Allow the opening reveal. Move after control returns, get caught and retry twice. Check camera, speed, gravity and boss position. |
 | Pause | Pause during movement, resume and return to menu. No actions should leak into a paused game. Start another chapter after death. |
 | Progression | Complete all three levels in order, reach credits and return to the menu. |
+
+## Movement sound checks
+
+Walk, sprint, crouch and stop in Roll Call and the three original gameplay scenes. Use the original Shift and left Ctrl toggles in the older levels. Listen for short light footfalls, a quicker run and softer crouched steps. Check that standing, sliding against a barrier without travelling, changing rooms, jumping and climbing do not trigger walking sounds. Check the coat once per change of posture and try the latch, drawer and climb in Roll Call.
 
 ## Windows build
 

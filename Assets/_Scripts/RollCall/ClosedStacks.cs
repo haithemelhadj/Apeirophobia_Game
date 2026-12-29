@@ -10,7 +10,7 @@ namespace Apeirophobia.RollCall
         public Renderer[] cutaway, sideOnly;
         public Light[] pools;
         public Renderer[] bulbs;
-        public AudioSource shoes, rollers, footfalls;
+        public AudioSource rollers, footfalls;
         public AudioClip[] heels;
         public AudioClip grinding;
 
@@ -66,7 +66,6 @@ namespace Apeirophobia.RollCall
             finalLight.SetActive(false);
             lastSound = false;
             shoe = extinguished = 0;
-            shoes.Stop();
             footfalls.Stop();
             rollers.Stop();
             for (int i=0; i<pools.Length; i++)
@@ -103,11 +102,12 @@ namespace Apeirophobia.RollCall
             rollers.PlayOneShot(grinding, volume);
         }
 
-        void Step(AudioSource source, Vector3 where, float level, bool behind)
+        void Step(Vector3 where, float level)
         {
+            var source = footfalls;
             source.transform.position = where + Vector3.up * .09f;
             int index = shoe++ % heels.Length;
-            source.pitch = (behind ? .79f : 1.09f) + .018f * index;
+            source.pitch = .79f + .018f * index;
             source.PlayOneShot(heels[index], level);
         }
 
@@ -126,8 +126,8 @@ namespace Apeirophobia.RollCall
                 if (distance >= stride)
                 {
                     distance %= stride;
-                    float gain = Mathf.Lerp(.23f,.41f,motor.RunAmount) * (1-.76f*motor.CrouchAmount);
-                    Step(shoes, pos, gain, false);
+                    // Preserve the stranger's old variation sequence without doubling Theo.
+                    shoe++;
                     if (Stage != Passage.Released && pos.z > leftHome.z + 3.2f && !look)
                     {
                         following = inLoop || shoe % 9 < 6;
@@ -144,7 +144,7 @@ namespace Apeirophobia.RollCall
             if (following && (echoDelay -= dt) <= 0)
             {
                 following = false;
-                Step(footfalls, behind, inLoop ? .34f : .19f, true);
+                Step(behind, inLoop ? .34f : .19f);
             }
             if (Stage == Passage.Released) return;
 
@@ -153,7 +153,7 @@ namespace Apeirophobia.RollCall
                 moved = false;
                 extraStep = true;
                 lampPulse = 1;
-                Step(footfalls, behind, inLoop ? .67f : .46f, true);
+                Step(behind, inLoop ? .67f : .46f);
                 gait.HearSound(behind, 6f, .62f, scripted: true);
             }
             if (!inLoop) return;
@@ -185,7 +185,7 @@ namespace Apeirophobia.RollCall
         public float Advance(Vector3 pos, TheoMotor motor, bool look, float dt)
         {
             Prompt = Thought = null;
-            if (Stage == Passage.Shut || Complete) return 0;
+            if (Stage == Passage.Shut) return 0;
             doorAge += dt;
             float slide = Fade(doorAge,.1f,1.81f);
             leftDoor.position = leftHome - Vector3.right * (slide * 1.82f);
@@ -246,10 +246,10 @@ namespace Apeirophobia.RollCall
                 {
                     lastSound = true;
                     var ahead = exit.position + Vector3.forward * 1.12f;
-                    Step(footfalls, ahead, .52f, true);
+                    Step(ahead, .52f);
                     gait.HearSound(ahead, 5f, .54f, scripted: true);
                 }
-                Complete = pos.z >= exit.position.z;
+                Complete |= pos.z >= exit.position.z;
             }
 
             // Extinguish the lamp behind him, never the one he is walking toward.

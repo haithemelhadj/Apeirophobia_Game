@@ -14,6 +14,7 @@ namespace Apeirophobia.RollCall
         [Min(.1f)] public float sneakStride = .54f;
         public bool CanCrouch => crouch && sneak;
         TheoReactions reactions;
+        public TheoFoley Foley { get; private set; }
         AnimationClipPlayable lowIdle, creeping, startled;
         float lowTime, lowWeight;
 
@@ -70,6 +71,7 @@ namespace Apeirophobia.RollCall
 
         public void Initialize(Animator animator)
         {
+            Foley = TheoFoley.Attach(transform);
             cloth = new MaterialPropertyBlock();
             body = animator.transform;
             bindOffset = body.localPosition;
@@ -120,6 +122,7 @@ namespace Apeirophobia.RollCall
         {
             actionWeight = fold = 0;
             movement = runningWeight = idleTime = gaze = bank = pitch = 0;
+            Foley.ResetSteps();
             phase = 0.12f;
             previousSpeed = blinkTime = catchWeight = pitchVelocity = 0;
             hem = hemVelocity = wake = Vector3.zero;
@@ -154,6 +157,7 @@ namespace Apeirophobia.RollCall
                 float toPlant = Mathf.Repeat(.04f - phase, .5f);
                 if (toPlant < .27f) advance = Mathf.Max(advance, Mathf.Min(toPlant, 1.48f * dt));
             }
+            Foley.Animate(phase, advance, distance, runningWeight, lowWeight);
             phase = Mathf.Repeat(phase + advance, 1f);
             blinkTime = Mathf.Repeat(blinkTime + dt, idle.length);
             idleTime = movement > .98f ? 0f : Mathf.Repeat(idleTime + dt, idle.length);
