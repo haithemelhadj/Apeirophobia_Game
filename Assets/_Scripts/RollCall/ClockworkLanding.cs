@@ -74,6 +74,14 @@ namespace Apeirophobia.RollCall
             gameObject.SetActive(false);
         }
 
+        internal Vector3 ResumeEntrance()
+        {
+            gameObject.SetActive(true);
+            Arrive(0);
+            Begin(Beat.Explore);
+            return At(0,-4.91f,.26f);
+        }
+
         void Trail(int floor,int length)
         {
             Transform path=trails[floor];

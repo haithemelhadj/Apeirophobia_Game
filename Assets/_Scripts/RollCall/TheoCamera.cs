@@ -34,6 +34,12 @@ namespace Apeirophobia.RollCall
             }
         }
 
+        internal void ReturnToSide()
+        {
+            SideView=true;
+            Cursor.lockState=CursorLockMode.None;
+        }
+
         public void ResetView()
         {
             lead = 0.8f;

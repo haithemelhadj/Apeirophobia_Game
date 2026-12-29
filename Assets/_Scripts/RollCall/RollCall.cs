@@ -40,11 +40,81 @@ namespace Apeirophobia.RollCall
         int clockBeat;
         System.Random mechanism;
         Vector3 spawn;
-        float startTime, clockTime, finishTime;
+        float startTime, clockTime;
         bool heardClock, emptyNeighbours, leavingFirstBed;
         readonly Plane[] cameraPlanes = new Plane[6];
         Bounds previousBedBounds;
         GUIStyle title, text;
+
+        DemoMenu menu;
+        DemoRoom loaded;
+        BoxCollider returnLimit;
+        bool PastArchive => loaded>=DemoRoom.Promise;
+
+        // A save records a stable entrance. No in-flight poses, enemy timers
+        // or scene object IDs survive between sessions.
+        DemoRoom Progress()
+        {
+            if (promise.landing.Stage!=ClockworkLanding.Beat.Dormant) return DemoRoom.Tower;
+            if (promise.wall.Stage!=ListeningWall.Beat.Dormant) return DemoRoom.Wall;
+            if (promise.lift.Stage!=EmptyLift.Beat.Dormant) return DemoRoom.Lift;
+            if (promise.pumps.Stage!=DrownedPump.Beat.Dormant) return DemoRoom.Pump;
+            if (promise.boiler.Stage!=BankedFire.Beat.Cold) return DemoRoom.Fire;
+            if (promise.Stage==PromisePassage.Beat.Hall) return DemoRoom.Hall;
+            if (promise.Stage!=PromisePassage.Beat.Archive) return DemoRoom.Promise;
+            if (stacks.Stage!=ClosedStacks.Passage.Shut) return DemoRoom.Stacks;
+            return Answered && transform.position.z>length ? DemoRoom.Library : DemoRoom.Dorm;
+        }
+
+        internal void BeginAt(DemoRoom entry)
+        {
+            loaded=entry;
+            if(returnLimit) returnLimit.enabled=false;
+            orbit.ReturnToSide();
+            ResetRun();
+            if(entry==DemoRoom.Dorm) return;
+
+            signal.ResumePresent();
+            Answered=true;
+            Vector3 arrival=new Vector3(0,.02f,length+.72f);
+            if(entry==DemoRoom.Stacks)
+            {
+                library.ResumeStacks();
+                arrival.z=library.end.position.z+.12f;
+            }
+            if(PastArchive)
+            {
+                // The service rooms share the library's root, including
+                // their floors and the Keeper's animation graph.
+                library.aisle.SetActive(true);
+                arrival=promise.ResumeAt(entry);
+            }
+            MoveOrigin(arrival);
+            if(entry==DemoRoom.Stacks) stacks.Enter();
+            if(entry==DemoRoom.Tower) return;
+            // On a cold load the previous room is unsolved. Close the route
+            // behind Theo, clear of the new room's own collision and patrols.
+            if(!returnLimit)
+            {
+                returnLimit=new GameObject("Checkpoint return limit").AddComponent<BoxCollider>();
+                returnLimit.transform.SetParent(promise.transform,true);
+                returnLimit.size=new Vector3(11,4,.1f);
+            }
+            returnLimit.transform.position=arrival+new Vector3(0,1,-.69f);
+            returnLimit.enabled=true;
+        }
+
+        internal void FinalKnock(int index)
+        {
+            sounds.panStereo=.28f;
+            sounds.PlayOneShot(index==0?signal.railTap:signal.hollowTap,index==0?.59f:.49f);
+            if(index==1) gait.CheckShoulder(-1);
+        }
+
+        internal void EndPose(float dt)
+        {
+            if(dt>0) movement.FollowContact(transform.position,-90,dt,false);
+        }
 
         void Awake()
         {
@@ -81,8 +151,7 @@ namespace Apeirophobia.RollCall
             copyRoom.Initialize(gait,library.shift);
             balance.Initialize(gait,signal);
             promise.Initialize(gait,contact,movement);
-            ResetRun();
-            SetView();
+            menu=new DemoMenu(this,orbit,signal);
         }
 
         void SetView()
@@ -104,6 +173,7 @@ namespace Apeirophobia.RollCall
             Answered = Finished = false;
             heardClock = emptyNeighbours = leavingFirstBed = false;
             sounds.Stop();
+            sounds.panStereo=0;
             library.ResetAisle(after);
             stacks.ResetPassage();
             copyRoom.ResetRoom();
@@ -146,7 +216,7 @@ namespace Apeirophobia.RollCall
             before.Show(next, false);
             room.Show(current, Answered);
             after.Show(leavingFirstBed && next == 1 ? 0 : next, false);
-            if (Answered) library.Open(after);
+            if (Answered && !PastArchive) library.Open(after);
         }
 
         void Update()
@@ -159,8 +229,8 @@ namespace Apeirophobia.RollCall
                 return;
             }
             var keys = Keyboard.current;
-            if (keys != null && keys.rKey.wasPressedThisFrame) ResetRun();
-            if (Finished) return;
+            if (menu.Tick(keys,signal.Reading || library.Inspecting)) return;
+            menu.Record(Progress());
             if (library.Inspect(keys,contact)) return;
             float dt = Time.deltaTime;
             signal.Tick(dt);
@@ -198,8 +268,13 @@ namespace Apeirophobia.RollCall
             if (Answered)
             {
                 room.Daybreak(signal.Daylight);
-                if (promise.Tick(transform.position,library.shift.Finished,keys,
+                if (promise.Tick(transform.position,PastArchive || library.shift.Finished,keys,
                     !acting && !crouch && movement.CrouchAmount==0,orbit.SideView,dt,MoveOrigin)) return;
+                if(PastArchive)
+                {
+                    if(!acting) Walk(input,keys,crouch,dt);
+                    return;
+                }
                 if (library.Watch(transform.position, movement.CrouchAmount, dt, contact, keys))
                 {
                     movement.ResetPose();
@@ -223,10 +298,22 @@ namespace Apeirophobia.RollCall
             {
                 return;
             }
+            Walk(input,keys,crouch,dt);
+        }
+
+        void Walk(Vector2 input, Keyboard keys, bool crouch, float dt)
+        {
+            if(promise.Complete)
+            {
+                Finished=true;
+                menu.Finale();
+                return;
+            }
             if (keys != null && keys.qKey.wasPressedThisFrame)
                 gait.CheckShoulder(Vector3.Dot(theo.transform.right, view.transform.position - transform.position));
             movement.Step(input, keys != null && keys.leftShiftKey.isPressed, orbit.Yaw, dt, crouch);
 
+            if(PastArchive) return;
             Vector3 pos = transform.position;
             float localZ = pos.z - room.transform.position.z;
             if (localZ >= length || localZ < 0f)
@@ -240,12 +327,6 @@ namespace Apeirophobia.RollCall
                     float jump = stacks.Advance(pos, movement, glance || turned, dt);
                     if (jump > 0) MoveOrigin(pos - Vector3.forward * jump);
                     if (stacks.Complete) copyRoom.Advance(pos, movement, dt);
-                    if (promise.Complete)
-                    {
-                        Finished = true;
-                        finishTime = Time.time;
-                        Cursor.lockState = CursorLockMode.None;
-                    }
                     return;
                 }
                 Pass += direction;
@@ -307,6 +388,7 @@ namespace Apeirophobia.RollCall
 
         void LateUpdate()
         {
+            if (menu==null || menu.CameraOwnsFrame()) return;
             if (!library.Inspecting && !signal.Reading && orbit && movement) orbit.Follow(movement, Time.deltaTime,
                 Mathf.Max(signal.ListenWeight, stacks.Listen), signal.LookForFriend, contact.AnswerFocus, promise.Tension, promise.CloseUp);
             if (leavingFirstBed)
@@ -319,7 +401,7 @@ namespace Apeirophobia.RollCall
                 }
             }
             if (contact && contact.enabled) contact.UpdateVisibility(view, Time.deltaTime);
-            if (Answered)
+            if (Answered && !PastArchive)
             {
                 library.routes.ShowPath(view.transform,transform.position,Time.deltaTime);
                 library.shift.Follow();
@@ -329,6 +411,7 @@ namespace Apeirophobia.RollCall
 
         void OnDestroy()
         {
+            menu?.Dispose();
             if (clockSound) Destroy(clockSound.gameObject);
             letter?.Dispose();
             hud?.Dispose();
@@ -353,16 +436,7 @@ namespace Apeirophobia.RollCall
             }
             float age = Time.time - startTime;
 
-            if (Finished)
-            {
-                float since = Time.time - finishTime;
-                GUI.color = new Color(.012f,.018f,.022f,Mathf.Clamp01(since));
-                GUI.DrawTexture(new Rect(0,0,w,h),Texture2D.whiteTexture);
-                GUI.color = Color.white;
-                Caption(.46f,"“We’ll answer together.”",title,Mathf.Clamp01(since-1));
-                Caption(.61f,"R    Play again",text,Mathf.Clamp01(since-3));
-                return;
-            }
+            if(menu==null || menu.Draw()) return;
             if (library.Inspecting)
             {
                 library.DrawSlip(w, h);
@@ -388,7 +462,7 @@ namespace Apeirophobia.RollCall
                     GUI.color = Color.white;
                 }
                 bool inStacks = Answered && transform.position.z >= room.transform.position.z + length;
-                bool beyond = inStacks && stacks.Stage != ClosedStacks.Passage.Shut && transform.position.z > library.end.position.z;
+                bool beyond = PastArchive || inStacks && stacks.Stage != ClosedStacks.Passage.Shut && transform.position.z > library.end.position.z;
                 bool seeking = signal.Stage == PaperSignal.Chapter.Sealed;
                 string line = beyond ? promise.Thought ?? library.shift.Thought ?? library.rules.Thought ?? stacks.Thought : inStacks ? library.Memory :
                     seeking ? keepsakes.Thought ?? signal.Thought : signal.Thought;

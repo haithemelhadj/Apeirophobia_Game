@@ -195,6 +195,16 @@ namespace Apeirophobia.RollCall
 
         public void GiveName() => Say("Theo Schulz.", 1.18f);
 
+        internal void ResumePresent()
+        {
+            Stage=Chapter.Present;
+            answeredAt=Time.time-3;
+            cord.gameObject.SetActive(false);
+            foldedNote.SetActive(false);
+            bird.gameObject.SetActive(false);
+            glow.enabled=false;
+        }
+
         public void Answer()
         {
             if (Stage != Chapter.Waiting) return;

@@ -86,6 +86,15 @@ namespace Apeirophobia.RollCall
             sounds.Stop();
         }
 
+        internal void ResumeStacks()
+        {
+            Stage=Chapter.Read;
+            noticed=checkedCard=warned=otherPage=true;
+            book.gameObject.SetActive(false);
+            spread.SetActive(true);
+            readingRoom.Read();
+        }
+
         public void Open(DormitoryPass next)
         {
             next.theoBed.parent.gameObject.SetActive(false);

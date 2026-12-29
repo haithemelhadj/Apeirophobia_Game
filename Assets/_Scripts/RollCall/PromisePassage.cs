@@ -27,7 +27,7 @@ namespace Apeirophobia.RollCall
         public string Thought => timeLeft>0 ? words : null;
         public float Tension { get; private set; }
         public float CloseUp { get; private set; }
-        public bool Complete => Stage==Beat.Hall && hall.Complete && landing.Stage==ClockworkLanding.Beat.Safe;
+        public bool Complete => Stage==Beat.Hall && landing.Stage==ClockworkLanding.Beat.Safe;
         public float Darkness => Stage==Beat.Hall ? Mathf.Max(hall.Darkness,Mathf.Max(boiler.Darkness,Mathf.Max(pumps.Darkness,Mathf.Max(lift.Darkness,Mathf.Max(wall.Darkness,landing.Darkness))))) : Mathf.Max(0,1-Mathf.Abs(fade-.45f)/.45f);
         public bool AtDoor => Stage==Beat.Holding || Stage==Beat.Passed;
         float Door => stop.transform.position.z;
@@ -71,8 +71,40 @@ namespace Apeirophobia.RollCall
             doors[1].GetComponent<Renderer>().forceRenderingOff=side && open>.04f;
         }
 
+        DemoRoom firstRoom;
+
+        internal Vector3 ResumeAt(DemoRoom entry)
+        {
+            firstRoom=entry;
+            if(entry==DemoRoom.Promise) return new Vector3(0,.02f,Arch-.76f);
+            Stage=Beat.Hall;
+            entranceOpen=1;
+            MoveArchive();
+            switch(entry)
+            {
+                case DemoRoom.Hall:
+                    hall.Enter();
+                    return new Vector3(0,.02f,Far+.08f);
+                case DemoRoom.Fire:
+                    hall.diningGate.localPosition=Vector3.up*4.2f;
+                    return new Vector3(0,.02f,hall.exit.position.z+.06f);
+                case DemoRoom.Pump:
+                    return new Vector3(0,.02f,boiler.exit.position.z+.06f);
+                case DemoRoom.Lift:
+                    pumps.deck.enabled=pumps.deckLeft.enabled=true;
+                    pumps.gate.position+=Vector3.up*3.21f;
+                    return pumps.exit.position+Vector3.up*.022f;
+                case DemoRoom.Wall:
+                    lift.top.enabled=lift.topStop.enabled=true;
+                    return lift.exit.position+Vector3.up*.022f;
+                default:
+                    return landing.ResumeEntrance();
+            }
+        }
+
         public void ResetPassage()
         {
+            firstRoom=DemoRoom.Dorm;
             Stage=Beat.Archive;
             timeLeft=age=open=entranceOpen=force=Tension=CloseUp=fade=0;
             step=knocks=heavy=0;
@@ -309,15 +341,15 @@ namespace Apeirophobia.RollCall
             }
             if (Stage==Beat.Hall)
             {
-                if (hall.Complete)
+                if (firstRoom>=DemoRoom.Fire || hall.Complete)
                 {
-                    if (boiler.Stage==BankedFire.Beat.Safe)
+                    if (firstRoom>=DemoRoom.Pump || boiler.Stage==BankedFire.Beat.Safe)
                     {
-                        if(pumps.Complete)
+                        if(firstRoom>=DemoRoom.Lift || pumps.Complete)
                         {
-                            if(lift.Stage==EmptyLift.Beat.Safe)
+                            if(firstRoom>=DemoRoom.Wall || lift.Stage==EmptyLift.Beat.Safe)
                             {
-                                if(wall.Stage==ListeningWall.Beat.Safe)
+                                if(firstRoom>=DemoRoom.Tower || wall.Stage==ListeningWall.Beat.Safe)
                                 {
                                     bool crossing=landing.Tick(pos,keys,standing,dt,warp);
                                     Prompt=landing.Prompt;
