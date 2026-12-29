@@ -52,16 +52,9 @@ namespace Apeirophobia.RollCall
         public void Click() => handling.PlayOneShot(latch,.34f * gain);
         public void Slide() => handling.PlayOneShot(drawer,.24f * gain);
 
-        void Posture(bool down)
-        {
-            if (low == down) return;
-            low = down;
-            fabric.PlayOneShot(coat[down ? 0 : 1], gain * .38f);
-        }
-
         public void Animate(float phase, float advance, float distance, float running, float crouch)
         {
-            Posture(crouch > .52f);
+            low = crouch > .52f;
             if (distance < .0001f) return;
             travel += distance;
             // Theo's retargeted clips plant at .04 and .54 of a full gait cycle.
@@ -75,7 +68,7 @@ namespace Apeirophobia.RollCall
         public void Legacy(float distance, float pace, bool fast, bool crouch, bool grounded)
         {
             if (Time.deltaTime <= 0) return;
-            Posture(crouch);
+            low = crouch;
             if (!grounded || distance > 1.25f)
             {
                 legacyPhase = 0;

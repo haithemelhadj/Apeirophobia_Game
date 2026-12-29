@@ -5,7 +5,9 @@ namespace Apeirophobia.RollCall
     // This room remembers contact events, not microphone or game audio.
     public sealed class CopyRoom : MonoBehaviour
     {
-        public Transform leftDoor, rightDoor, shutter, finish;
+        public Transform leftDoor, rightDoor, shutter;
+        [UnityEngine.Serialization.FormerlySerializedAs("finish")]
+        public Transform aheadCue;
         public GameObject stop, lightBeyond;
         public Renderer[] cutaway, sideOnly;
         public Light[] panes;
@@ -14,7 +16,6 @@ namespace Apeirophobia.RollCall
         public AudioClip slide, latch;
         public enum Passage { Closed, Collecting, Answering, Clear }
         public Passage Stage { get; private set; }
-        public bool Finished { get; private set; }
         public string Prompt { get; private set; }
 
         // Keep a few actual shoe contacts in chronological order. A long pause
@@ -56,7 +57,7 @@ namespace Apeirophobia.RollCall
             Prompt = null;
             count = index = 0;
             elapsed = still = start = pulse = due = 0;
-            Finished = ahead = false;
+            ahead = false;
             stop.SetActive(true);
             lightBeyond.SetActive(false);
             leftDoor.position = left;
@@ -165,10 +166,9 @@ namespace Apeirophobia.RollCall
             {
                 // One of his own steps arrives before he reaches the last desk.
                 ahead = true;
-                PlayCopy(trail[count-1], finish.position + Vector3.left,.74f);
-                gait.HearSound(finish.position, 6f,.42f,scripted:true);
+                PlayCopy(trail[count-1], aheadCue.position + Vector3.left,.74f);
+                gait.HearSound(aheadCue.position, 6f,.42f,scripted:true);
             }
-            Finished = z >= finish.position.z;
         }
     }
 }

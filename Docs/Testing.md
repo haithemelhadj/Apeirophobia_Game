@@ -27,7 +27,9 @@ Wait for completed or up_to_date. Require compilationFailed false. Capture the i
 11. Walk into the blocking bookcase. After Theo stops and hears the other step, press Q or turn to look back. The bookcase should clear the aisle and rotate against the wall. Check the exit in both camera modes. The final sound should come from ahead.
 12. Cross the double doors into the copy room. Change pace and stop by the second or third frosted window. Check that the windows answer in order, repeating Theo’s last six steps, including the quiet ones. Try walking into the grille without releasing the key. His own shoes should fall silent when blocked.
 13. Wait for the shutter to rise and the second lamp to turn on. Cross the grille and listen for one familiar shoe ahead. Check both 021 plates, both camera modes and the absence of a visible follower.
-14. Leave past the two desks and use R to restart. Check the grille is down and the second lamp dark. Confirm the doors are shut, ceiling furniture is hidden and the first carriage and lamps have reset. Check that the library is hidden, both candles are reset and the card is overdue on the next visit. Check the Unity console for new errors.
+14. Go past the paired desks. Walk across both plates without interacting. The weights and lamps should respond individually and the door should remain closed.
+15. Stand on either plate and press E. Listen for the reply. Leave the plate and check that it rises briefly, then settles back down. Step on the other plate to release the door. Repeat in the opposite order on a new run. Try leaving before the reply, returning to the first plate and switching camera views.
+16. Beyond the gate, check that the lamp goes out behind Theo. The empty chair should slide out with the scarf and slip. Press E to read the slip or continue without reading. Walk to the far doors and use R to restart. Both new doors should close and the weights, lights and chair should reset. Check the grille is down and the second lamp dark. Confirm the doors are shut, ceiling furniture is hidden and the first carriage and lamps have reset. Check that the library is hidden, both candles are reset and the card is overdue on the next visit. Check the Unity console for new errors.
 
 ## Regression checklist
 
@@ -43,7 +45,7 @@ Wait for completed or up_to_date. Require compilationFailed false. Capture the i
 
 ## Movement sound checks
 
-Walk, sprint, crouch and stop in Roll Call and the three original gameplay scenes. Use the original Shift and left Ctrl toggles in the older levels. Listen for short light footfalls, a quicker run and softer crouched steps. Check that standing, sliding against a barrier without travelling, changing rooms, jumping and climbing do not trigger walking sounds. Check the coat once per change of posture and try the latch, drawer and climb in Roll Call.
+Walk, sprint, crouch and stop in Roll Call and the three original gameplay scenes. Use the original Shift and left Ctrl toggles in the older levels. Listen for short light footfalls, a quicker run and softer crouched steps. Check that standing, sliding against a barrier without travelling, changing rooms, jumping and climbing do not trigger walking sounds. Crouch and stand without moving. Neither action should trigger audio. Walk while crouched and check for quiet shoe contacts. Try the latch, drawer and climb in Roll Call.
 
 ## Windows build
 

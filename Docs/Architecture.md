@@ -33,9 +33,15 @@ Regenerate the doorway, staircase, window, enamel sign and lamp with `ArtSource/
 
 `CopyRoom` listens for Theo’s last six footfalls past the double doors. It remembers the clips, pitches, levels and times, with no microphone input. When Theo stops by the second or third window, the steps move through the three panes. Intervals are limited to 0.15–0.85 seconds. The shutter rises after the last step. The second reading lamp comes on and one more footfall plays ahead. Both desks carry 021. The room contains no second character. Regenerate the cabinets, windows, lamps and number plates with `ArtSource/Dormitory/copy_room.py` in Blender 5.
 
+### Counterweights
+
+`CounterweightRoom` takes over at the doors beyond the two desks. Both stations have a moving treadle, a pilot light, a brass grille and a counterweight. Either station can be first. A reach makes the first knock on hand contact. The reply follows the dormitory interval. As Theo leaves, the plate comes back up briefly before the listener takes over, using the last shoe sample and pitch from Theo’s approach. The other plate opens the door when both weights are down. The mechanism latches until restart, so Theo can leave his plate and backtrack safely.
+
+The empty chair moves as a unit with the red scarf and the optional slip. Reading it is independent of progression. The room has no second actor. Regenerate the models with `ArtSource/Dormitory/counterweight.py` in Blender 5 background mode.
+
 ### Theo’s movement sounds
 
-`Resources/TheoFoley.prefab` supplies both controllers with six shoe variations per gait, two coat sounds and handling cues. The shoe and coat samples in `Assets/Audio/RollCall/Theo` were edited from original Sound-generated Foley takes. Tune the overall level on the prefab. In Roll Call, `TheoGait` checks foot plants against actual travel before wrapping the corridor. The runner softens the shoes. The original Rigidbody controller uses grounded horizontal travel and the configured speed for each gait. Each foot has its own voice so a pitch change leaves the previous step’s tail intact.
+`Resources/TheoFoley.prefab` supplies both controllers with six shoe variations per gait, two coat sounds and handling cues. The shoe and coat samples in `Assets/Audio/RollCall/Theo` were edited from original Sound-generated Foley takes. Changing stance is silent. Fabric is reserved for climbing and squeezing. Tune the overall level on the prefab. In Roll Call, `TheoGait` checks foot plants against actual travel before wrapping the corridor. The runner softens the shoes. The original Rigidbody controller uses grounded horizontal travel and the configured speed for each gait. Each foot has its own voice so a pitch change leaves the previous step’s tail intact.
 
 ## Original scene flow
 

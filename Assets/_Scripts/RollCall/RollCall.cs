@@ -15,6 +15,7 @@ namespace Apeirophobia.RollCall
         public LibraryThreshold library;
         public ClosedStacks stacks;
         public CopyRoom copyRoom;
+        public CounterweightRoom balance;
         [Min(8)] public float length = 18f;
 
         public int Pass { get; private set; }
@@ -66,6 +67,7 @@ namespace Apeirophobia.RollCall
             library.Initialize(lettering, signal, gait, theo);
             stacks.Initialize(gait, library.readingRoom);
             copyRoom.Initialize(gait);
+            balance.Initialize(gait,signal);
             ResetRun();
             SetView();
         }
@@ -75,6 +77,7 @@ namespace Apeirophobia.RollCall
             library.SetView(orbit.SideView);
             stacks.SetView(orbit.SideView);
             copyRoom.SetView(orbit.SideView);
+            balance.SetView(orbit.SideView);
             room.SetSideView(orbit.SideView);
             before.SetSideView(orbit.SideView);
             after.SetSideView(orbit.SideView);
@@ -89,6 +92,7 @@ namespace Apeirophobia.RollCall
             library.ResetAisle(after);
             stacks.ResetPassage();
             copyRoom.ResetRoom();
+            balance.ResetRoom();
             signal.Restart();
             if (contact) contact.ResetProps();
             movement.ResetPose();
@@ -173,6 +177,9 @@ namespace Apeirophobia.RollCall
                     gait.Hesitate();
                 }
                 if (library.Returning || library.Walk(transform,keys,contact,!acting && !crouch && movement.CrouchAmount == 0)) return;
+                if (copyRoom.Stage == CopyRoom.Passage.Clear &&
+                    balance.Tick(transform.position,keys,contact,!acting && !crouch && movement.CrouchAmount == 0,dt))
+                    return;
             }
             if (acting)
             {
@@ -195,7 +202,7 @@ namespace Apeirophobia.RollCall
                     float jump = stacks.Advance(pos, movement, glance || turned, dt);
                     if (jump > 0) MoveOrigin(pos - Vector3.forward * jump);
                     if (stacks.Complete) copyRoom.Advance(pos, movement, dt);
-                    if (copyRoom.Finished)
+                    if (balance.Finished)
                     {
                         Finished = true;
                         finishTime = Time.time;
@@ -323,9 +330,9 @@ namespace Apeirophobia.RollCall
                 }
                 bool inStacks = Answered && transform.position.z >= room.transform.position.z + length;
                 bool beyond = inStacks && stacks.Stage != ClosedStacks.Passage.Shut && transform.position.z > library.end.position.z;
-                string line = beyond ? stacks.Thought : inStacks ? library.Memory : signal.Thought;
+                string line = beyond ? balance.Message ?? stacks.Thought : inStacks ? library.Memory : signal.Thought;
                 if (line != null) Caption(.13f, line, text, 1);
-                string instruction = beyond ? copyRoom.Prompt ?? stacks.Prompt : inStacks ? library.Prompt : contact.Prompt ?? signal.Prompt ?? signal.Hint();
+                string instruction = beyond ? balance.Prompt ?? copyRoom.Prompt ?? stacks.Prompt : inStacks ? library.Prompt : contact.Prompt ?? signal.Prompt ?? signal.Hint();
                 if (!string.IsNullOrEmpty(instruction))
                     Caption(.89f, instruction, text, 1);
                 if (age < 7 && signal.Stage == PaperSignal.Chapter.Sealed && instruction == null && line == null)
