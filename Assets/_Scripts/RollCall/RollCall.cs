@@ -39,7 +39,9 @@ namespace Apeirophobia.RollCall
         System.Random mechanism;
         Vector3 spawn;
         float startTime, clockTime, finishTime;
-        bool heardClock, emptyNeighbours;
+        bool heardClock, emptyNeighbours, leavingFirstBed;
+        readonly Plane[] cameraPlanes = new Plane[6];
+        Bounds previousBedBounds;
         GUIStyle title, text;
 
         void Awake()
@@ -54,12 +56,16 @@ namespace Apeirophobia.RollCall
             if (contact) contact.Initialize(movement, gait, theo);
             signal = GetComponent<PaperSignal>();
             signal.Initialize(contact, theo, gait);
-            keepsakes.Initialize(theo,room,ShowRoom);
+            keepsakes.Initialize(theo,room,length,ShowRoom);
             letter = new FoldedLetter(lettering);
             orbit.Initialize(view);
             spawn = transform.position;
             before = Instantiate(room, room.transform.position - length * Vector3.forward, room.transform.rotation);
             after = Instantiate(room, room.transform.position + length * Vector3.forward, room.transform.rotation);
+            var seat = after.waitingChair.GetComponent<BoxCollider>();
+            previousBedBounds = new Bounds(seat.transform.TransformPoint(seat.center), Vector3.zero);
+            foreach (var part in after.firstBed.GetComponentsInChildren<Renderer>(true))
+                previousBedBounds.Encapsulate(part.bounds);
             clockSound = new GameObject("Escapement").AddComponent<AudioSource>();
             clockSound.transform.SetParent(room.transform);
             clockSound.playOnAwake = false;
@@ -90,7 +96,7 @@ namespace Apeirophobia.RollCall
         {
             Pass = 0;
             Answered = Finished = false;
-            heardClock = emptyNeighbours = false;
+            heardClock = emptyNeighbours = leavingFirstBed = false;
             sounds.Stop();
             library.ResetAisle(after);
             stacks.ResetPassage();
@@ -123,11 +129,15 @@ namespace Apeirophobia.RollCall
 
         void ShowRoom()
         {
-            int current = signal.Room == 0 && keepsakes.Remembered ? 1 : signal.Room;
+            // The third pickup changes only the view through the doors. A patrol
+            // reset can also call MoveOrigin, so commit the return only on a real crossing.
+            int current = signal.Room == 0 && keepsakes.Returned ? 1 : signal.Room;
+            int next = signal.NextRoomEmpty ? 2 : current == 0 && keepsakes.AllFound ? 1 : current;
             keepsakes.gameObject.SetActive(current < 2);
-            before.Show(current, false);
+            keepsakes.ShowPreviews(next < 2);
+            before.Show(next, false);
             room.Show(current, Answered);
-            after.Show(current, false);
+            after.Show(leavingFirstBed && next == 1 ? 0 : next, false);
             if (Answered) library.Open(after);
         }
 
@@ -150,8 +160,7 @@ namespace Apeirophobia.RollCall
             // Make the far side of either doorway empty before it can enter the frame.
             if (!emptyNeighbours && signal.NextRoomEmpty)
             {
-                before.Show(2, false);
-                after.Show(2, false);
+                ShowRoom();
                 emptyNeighbours = true;
             }
             if (signal.HandleNote(keys))
@@ -222,6 +231,11 @@ namespace Apeirophobia.RollCall
                     return;
                 }
                 Pass += direction;
+                // The left exit leaves the old bed just inside the right edge of the
+                // camera. Walking straight back while it is in view retraces that step.
+                bool retracing = leavingFirstBed && direction > 0;
+                leavingFirstBed = direction < 0 && keepsakes.AllFound && !keepsakes.Returned;
+                keepsakes.CrossThreshold(retracing);
                 signal.CrossThreshold();
                 MoveOrigin(pos - Vector3.forward * (length * direction));
                 pos = transform.position;
@@ -277,6 +291,15 @@ namespace Apeirophobia.RollCall
         {
             if (!library.Inspecting && !signal.Reading && orbit && movement) orbit.Follow(movement, Time.deltaTime,
                 Mathf.Max(signal.ListenWeight, stacks.Listen), signal.LookForFriend, contact.AnswerFocus);
+            if (leavingFirstBed)
+            {
+                GeometryUtility.CalculateFrustumPlanes(view, cameraPlanes);
+                if (!GeometryUtility.TestPlanesAABB(cameraPlanes, previousBedBounds))
+                {
+                    leavingFirstBed = false;
+                    after.Show(1, false);
+                }
+            }
             if (contact && contact.enabled) contact.UpdateVisibility(view, Time.deltaTime);
             if (Answered) library.routes.ShowPath(view.transform,transform.position,Time.deltaTime);
         }

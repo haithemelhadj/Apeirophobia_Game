@@ -11,7 +11,6 @@ namespace Apeirophobia.RollCall
             public string label;
             public string memory;
             public Transform toy;
-            public Light warmth;
             public AudioClip touch;
             [System.NonSerialized] public bool taken;
         }
@@ -26,7 +25,8 @@ namespace Apeirophobia.RollCall
         public Keepsake[] treasures;
         public HidingPlace[] places;
         public Transform key;
-        public bool Remembered { get; private set; }
+        public bool AllFound => Found == treasures.Length;
+        public bool Returned { get; private set; }
         public Light chairLamp;
         public AudioSource sounds;
         public AudioClip rustle, keySound;
@@ -36,16 +36,21 @@ namespace Apeirophobia.RollCall
         public string Prompt { get; private set; }
         public string Thought { get; private set; }
 
+        // Render the same layout through the two doorways. Only the central
+        // room owns colliders, pickup logic and audio.
+        Transform previews;
+        Transform[] copies;
+
         readonly System.Random random = new System.Random();
         readonly int[] order = { 0, 1, 2 };
         Vector3 hidden, start;
         System.Action showRoom;
         Transform hand, taking;
-        float memoryTime, pickup, age;
+        float memoryTime, pickup, age, lampFade;
         int selected;
         const float MemoryLength = 3.35f;
 
-        public void Initialize(Animator model, DormitoryPass room, System.Action refresh)
+        public void Initialize(Animator model, DormitoryPass room, float length, System.Action refresh)
         {
             // The original chair and doll are one mesh. Its pivot is at the room
             // origin, so locate the seat by its existing collider, even when hidden.
@@ -53,16 +58,40 @@ namespace Apeirophobia.RollCall
             hidden = chair.transform.TransformPoint(chair.center) + new Vector3(.19f,-.014f,0);
             chairLamp.transform.position = hidden + new Vector3(.55f,.58f,.17f);
             showRoom = refresh;
+            previews = new GameObject("Through the doors").transform;
+            previews.SetParent(transform, false);
+            copies = new Transform[(places.Length + treasures.Length) * 2];
+            for (int i = 0; i < copies.Length; i++)
+            {
+                int slot = i / 2;
+                Transform source = slot < places.Length ? places[slot].stand : treasures[slot - places.Length].toy;
+                var copy = Instantiate(source, previews, true);
+                if (copy.TryGetComponent<Collider>(out var barrier)) barrier.enabled = false;
+                copies[i] = copy;
+            }
+            roomLength = length;
             hand = model.GetBoneTransform(HumanBodyBones.RightHand);
+        }
+
+        float roomLength;
+
+        public void ShowPreviews(bool visible) => previews.gameObject.SetActive(visible);
+
+        void Preview(int slot, Transform source)
+        {
+            copies[2*slot].position = source.position - roomLength * Vector3.forward;
+            copies[2*slot+1].position = source.position + roomLength * Vector3.forward;
+            copies[2*slot].gameObject.SetActive(true);
+            copies[2*slot+1].gameObject.SetActive(true);
         }
 
         public void Restart()
         {
             gameObject.SetActive(true);
-            HasKey = Remembered = false;
+            HasKey = Returned = false;
             Found = 0;
             taking = null;
-            memoryTime = pickup = age = 0;
+            memoryTime = pickup = age = lampFade = 0;
             Prompt = Thought = null;
             sounds.Stop();
             key.position = hidden;
@@ -85,9 +114,9 @@ namespace Apeirophobia.RollCall
                 item.toy.position = spot.position + Vector3.up*.416f;
                 item.toy.localScale = Vector3.one;
                 item.toy.gameObject.SetActive(true);
-                item.warmth.transform.position = item.toy.position + new Vector3(.31f,.36f,0);
-                item.warmth.enabled = true;
                 item.taken = false;
+                Preview(i, zone.stand);
+                Preview(places.Length+order[i], item.toy);
             }
         }
 
@@ -110,7 +139,10 @@ namespace Apeirophobia.RollCall
             if (item.taken) return;
             item.taken = true;
             Found++;
-            item.warmth.enabled = false;
+            int slot = 2*(places.Length+selected);
+            copies[slot].gameObject.SetActive(false);
+            copies[slot+1].gameObject.SetActive(false);
+            if (AllFound) showRoom();
             Pocket(item.toy);
             Play(start,item.touch,.33f);
             Thought = item.memory;
@@ -142,6 +174,20 @@ namespace Apeirophobia.RollCall
             }
         }
 
+        public void CrossThreshold(bool retracing)
+        {
+            if (!AllFound || HasKey) return;
+            if (retracing)
+            {
+                Returned = false;
+                chairLamp.intensity = lampFade = 0;
+                return;
+            }
+            if (Returned) return;
+            Returned = true;
+            Play(hidden,rustle,.31f);
+        }
+
         public bool Tick(Vector3 pos, Keyboard keys, TheoContact hands, bool standing,float dt)
         {
             Prompt = null;
@@ -150,16 +196,12 @@ namespace Apeirophobia.RollCall
             memoryTime = Mathf.Max(0,memoryTime-dt);
             if (memoryTime == 0)
             {
-                Thought = null;
-                if (Found == treasures.Length && !Remembered)
-                {
-                    Remembered = true;
-                    showRoom();
-                    Play(hidden,rustle,.31f);
-                }
-                if (Remembered && !HasKey) Thought = "I remember now. We hid the key under the doll on the chair.";
+                Thought = !AllFound || HasKey ? null : Returned
+                    ? "I remember now. We hid the key under the doll on the chair."
+                    : "The chair… It was here the last time I came through the door.";
             }
-            chairLamp.intensity = Remembered && !HasKey ? .47f+.06f*Mathf.Sin(age*2.4f) : 0;
+            lampFade = Mathf.MoveTowards(lampFade, Returned && !HasKey ? 1 : 0, dt * 1.3f);
+            chairLamp.intensity = lampFade * (.47f+.06f*Mathf.Sin(age*2.4f));
             if (hands.Busy || memoryTime > 0) return false;
             bool use = standing && keys != null && keys.eKey.wasPressedThisFrame;
             bool Near(Vector3 p) => Mathf.Abs(pos.z-p.z) < .88f && pos.x-p.x > -.07f && pos.x-p.x < 2.18f;
@@ -167,19 +209,22 @@ namespace Apeirophobia.RollCall
             {
                 var item = treasures[i];
                 if (item.taken) continue;
-                item.warmth.intensity = .25f + .04f*Mathf.Sin(2*age+i);
-                var point = item.toy.position + new Vector3(.13f,.17f,0);
-                if (!Near(point)) continue;
+                Vector3 gap = pos - item.toy.position;
+                // Approach the exposed face of the prop, including foreground luggage.
+                if (gap.x*gap.x + gap.z*gap.z > .96f*.96f || Mathf.Abs(gap.z) > .72f) continue;
+                float side = item.toy.position.x < -2f ? 1f : Mathf.Sign(gap.x);
+                if (gap.x*side < -.12f) continue;
+                var point = item.toy.position + new Vector3(.13f*side,.17f,0);
                 Prompt = standing ? "E    Pick up the " + item.label : "Stand to reach the " + item.label;
                 if (use)
                 {
                     selected = i;
-                    hands.StartReach(point,Collect);
+                    hands.StartReach(point,Collect, approachSide: side);
                     return true;
                 }
                 return false;
             }
-            if (Remembered && !HasKey && Near(hidden))
+            if (Returned && !HasKey && Near(hidden))
             {
                 Prompt = standing ? "E    Reach under the doll" : "Stand beside the chair";
                 if (use)
@@ -188,6 +233,7 @@ namespace Apeirophobia.RollCall
                     return true;
                 }
             }
+            else if (AllFound && !Returned) Prompt = "Go through either doorway.";
             else if (HasKey) Prompt = "The green trunk. The clasp is on the left.";
             else if (Found < treasures.Length && (Found > 0 || age > 4))
                 Prompt = $"Find my things     {Found} / {treasures.Length}";

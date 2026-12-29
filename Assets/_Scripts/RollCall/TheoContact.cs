@@ -203,14 +203,15 @@ namespace Apeirophobia.RollCall
 
         public void StartBed(Vector3 target, bool answer) => StartReach(target, signal.TouchBed, answer);
 
-        public void StartReach(Vector3 target, System.Action contact = null, bool answer = false, Vector3 stepBack = default)
+        public void StartReach(Vector3 target, System.Action contact = null, bool answer = false, Vector3 stepBack = default,
+            float approachSide = 1f)
         {
             onContact = contact;
             stepAway = stepBack;
             Begin(answer ? Action.Answer : Action.Bed, reach, 1);
             bedTarget = target;
-            heading = answer ? -35 : -90;
-            mark = target + Vector3.right * .306f;
+            heading = answer ? -35 : -90 * approachSide;
+            mark = target + Vector3.right * (.306f * approachSide);
             mark.y = start.y;
             approachTime = Mathf.Max(.23f, Vector3.Distance(mark, start) / 1.28f,
                 Mathf.Abs(Mathf.DeltaAngle(yaw, heading)) / 580f);
@@ -284,7 +285,7 @@ namespace Apeirophobia.RollCall
             switch (action)
             {
                 case Action.Bed:
-                    anchor = bedTarget + Vector3.right * .042f;
+                    anchor = bedTarget + Vector3.right * (heading > 0 ? -.042f : .042f);
                     if (signal.Carrying || signal.Stage == PaperSignal.Chapter.Replied)
                     {
                         anchor += new Vector3(0, .082f, .18f);
