@@ -2,13 +2,15 @@
 
 A dark-themed 3D puzzle platformer built in Unity. Explore fractured memories and symbolic spaces inside the mind of a child undergoing hypnosis. This team end-of-studies project combines atmosphere, exploration, stealth and surreal storytelling.
 
-[Download on itch.io](https://kuruttakao.itch.io/apeirophobia) · [Portfolio case study](https://haithem-portfolio.vercel.app/projects/apeirophobia/)
+[Original graduation game on itch.io](https://kuruttakao.itch.io/apeirophobia) · [Portfolio case study](https://haithem-portfolio.vercel.app/projects/apeirophobia/)
 
-![Apeirophobia level three](Level3.png)
+![Apeirophobia demo title in Unity](Docs/References/DemoTitle.png)
 
 ## Play the rework
 
-On `ReworkedApeirophobia`, open [RollCall.unity](Assets/_Scenes/Gameplay/RollCall.unity) in Unity 6000.3.24f1 and press Play. The dormitory, library and opening of Level 3 form a continuous chapter. The original menu and build order still launch the graduation project.
+On `ReworkedApeirophobia`, open [RollCall.unity](Assets/_Scenes/Gameplay/RollCall.unity) in Unity 6000.3.24f1 and press Play. Choose **New Game** or **Continue** in the live dormitory. This standalone chapter follows Theo from the dormitory through the library to his final roll call. **Escape** opens the pause menu. Continue restores the last room entrance.
+
+Use **Apeirophobia → Build Windows demo** to build `Builds/RollCall/Apeirophobia.exe`. Keep the entire output directory together. The original menu and build order still launch the graduation project.
 
 Use **WASD** to walk, **Shift** to run, **C** to crouch and **E** to interact. Hold **F** to push the trunk and use **Space** to climb. In the reading room, tap **F** to toss a marble when the prompt appears. Wait for the Lantern Keeper to turn toward the impact. Hold **C** and slip under the sorting desk or behind the shelf. He can still see a crouching Theo in the open. When he inhales and lifts the lantern, get behind cover. A short rush leaves him winded. Listen for the exhale and watch for him to double back. After the arch repeats, use **E** to disturb the Keeper’s routines. Watch what he puts back and which job takes priority. In the frosted gallery, the windows remember Theo’s footsteps. Beyond the paired desks, look for a book the Keeper can’t leave out of place. Past the archive, hold **F** by the brass plate and wait for the footsteps. Follow the prints and stay quiet near the place settings. Beyond the serving hatch, use **E** on the red valve and hold **F** at the cart handle. Return to the wheel once the load is in place. Crouch under the main pipe, then use the heat shields and steam to slip past the Keeper.
 
@@ -20,11 +22,11 @@ At the Listening Wall, follow the hiss. Hold **C** to pass under the low pipe, t
 
 Beyond 023, follow the wet shoeprints. Hold **F** at a clock tower door to wait or use **E** to go through. At the stair edge use **Space** to ascend and **E** to descend.
 
-**Q** looks back, **N** revisits the trunk letter, **Tab** switches camera and **R** restarts the chapter. While reading, press **L** to lift or lower the trunk letter at the lantern, **Tab** to switch type and **E** to put the paper away. The pencil mark shows the active object. Bed tag 021 tracks the items Theo needs in the current puzzle.
+**Q** looks back, **N** revisits the trunk letter, **Tab** switches camera and **R** asks before restarting the checkpoint. While reading, press **L** to lift or lower the trunk letter at the lantern, **Tab** to switch type and **E** to put the paper away. The pencil mark shows the active object. Bed tag 021 tracks the items Theo needs in the current puzzle.
 
 ## Continuing the rework
 
-Start with [Current state](Docs/CURRENT_STATE.md) for the last verified gameplay revision and next section. Read [Game design](Docs/GAME_DESIGN.md) for Theo’s story and mechanics, and [Art direction](Docs/ART_DIRECTION.md) for approved concepts and Unity captures. These guides contain story and puzzle spoilers.
+Start with [Current state](Docs/CURRENT_STATE.md) for the last verified gameplay revision and release checks. Read [Game design](Docs/GAME_DESIGN.md) for Theo’s story and mechanics, and [Art direction](Docs/ART_DIRECTION.md) for approved concepts and Unity captures. These guides contain story and puzzle spoilers.
 
 Use the [project map](Docs/Architecture.md) and [Play Mode checklist](Docs/Testing.md) during development. Review the three guides at each milestone and [update them alongside the work](Docs/CURRENT_STATE.md#keeping-these-files-current).
 

@@ -5,32 +5,31 @@
 | Item | Baseline |
 | --- | --- |
 | Branch | `ReworkedApeirophobia` |
-| Last verified gameplay revision | [e3b2752 · The Clockwork Landing](https://github.com/haithemelhadj/Apeirophobia_Game/commit/e3b27525d7f36ee94c2c5f8c63e69a3b2b8dbede) · 2026-12-29 |
+| Last verified gameplay revision | [ddc7d35 · Final roll call and live menus](https://github.com/haithemelhadj/Apeirophobia_Game/commit/ddc7d351ffee1e98ebed591a8ffa4bd0f2b5f2ba) · 2026-12-30 |
 | Editor | Unity 6000.3.24f1 · [version file](../ProjectSettings/ProjectVersion.txt) |
 | Start | Open [RollCall.unity](../Assets/_Scenes/Gameplay/RollCall.unity) directly and press Play. The original menu and build order still select the graduation game. |
-| Playable endpoint | C3.1 · The Clockwork Landing. Use E at the top left door for the replay card. |
-| Next approved direction | C3.2 · The Drowned Stair, then C3.3 · The Coat That Waited. Both are concepts. |
+| Playable endpoint | The last door on the Clockwork Landing triggers [the final roll call](GAME_DESIGN.md#demo-ending). Credits, Play Again, Main Menu and Quit follow. |
+| Build | **Apeirophobia → Build Windows demo** creates `Builds/RollCall/Apeirophobia.exe`. Keep player files together. |
+| Scope | Portfolio demo. The Drowned Stair and the Coat That Waited are optional sequel ideas. |
 
 ## Where Theo is
 
-Theo found a second paper bird in 023's satchel and heard a reply before his own hand touched the speaking tube. Beyond 023, walking through a door alone winds the clock back. He holds it for the approaching steps. Upstairs he waits through two knocks and a pause. “This time I waited.” His friend remains unseen.
+Theo finally waited for the missing footsteps. At the top door, he answers for 021. The two knocks answer 023 from beside him. The player sees Theo turn, and the source stays out of frame.
 
-[![The second wait in Unity Play Mode](References/ClockDoor.png)](References/ClockDoor.png)
+[![The dormitory title in Unity Play Mode](References/DemoTitle.png)](References/DemoTitle.png)
 
 ## Most recent verification
 
-- **Route.** In Unity 6000.3.24f1, a temporary harness staged the story on the Empty Lift’s upper landing. Simulated keyboard input covered the Listening Wall, door 023 and all four tower landings in one Play Mode session.
-- **Retries.** A catch preserved the pipe repair. Repeating a lure shortened the distraction. A wrong echo answer allowed a replay and another answer.
-- **Tower.** An early crossing rewound the clock. Quick releases at both waiting doors let Theo retry in place. A completed wait survived reversing a flight and choosing the wrong door. Holding through the interrupted steps opened the exit. R restored the dormitory and cleared the waits. See [manual checks](Testing.md#roll-call-playthrough).
-- **Presentation.** Checked the side view and the orbit view at the entrance. The lower landing is dark at wide framing. Recheck Theo’s silhouette there during the next lighting pass.
-- **Result.** Compilation passed. The final Unity session reported zero console errors. Play Mode, automatic ticking and background running are off. No standalone rework build or full dormitory-to-tower run this milestone. The harness stays local.
+- **Menus.** A local Play Mode harness used keyboard and mouse input. Tested New Game, Continue, volume and sensitivity, Controls, Credits, cancelling Quit, pause and resume, checkpoint restart and returning to the title. Pause held scaled time and suspended scene sound.
+- **Saves.** Continue restored the landing across Play Mode sessions. Staged each later entrance individually and walked on its floor. Rechecked the stacks after correcting sound activation. Saves restore room entrances. Local retries during play keep their existing rules.
+- **Ending.** Starting from Continue at the tower, completed both waits and all three flights, crossed the exit, checked the caption sequence and both knock events, and reviewed the turn and fade. Credits returned to the end screen. Play Again cleared both waits and returned to the dormitory. Compilation passed and the final Play Mode test logged no new console errors.
+- **Windows.** Windows x64 build succeeded. The standalone player launched in a hidden window without logged errors during the startup check. The game flow was exercised in the editor. Verified the local ZIP’s 187 files and excluded Burst debugging data. Play Mode, automatic ticking and background running are off.
 
 ## Next session
 
-1. Confirm the Unity checkout, branch, local changes and tested gameplay revision. Preserve unrelated changes.
-2. Review the [Drowned Stair concept](References/DrownedStair-Concept.png), [current tower](References/Clockwork.png) and [chosen sequence](GAME_DESIGN.md#chosen-continuation). Offer three options for new decisions and wait for the user's choice. Include pictures before new modeling decisions.
-3. When authorized, connect the exit in [ClockworkLanding](../Assets/_Scripts/RollCall/ClockworkLanding.cs) through [PromisePassage](../Assets/_Scripts/RollCall/PromisePassage.cs). The tower’s Safe state currently finishes the chapter. Test the handoff from the second wait, including a wrong door, backtracking, orbit view and restart.
-4. Keep the reflection clue legible at gameplay distance. Save the [cloakroom](References/Coat-Concept.png) for C3.3.
+1. Verify the checkout and review the [test route](Testing.md#roll-call-playthrough). The full dormitory-to-ending route has not been played in one sitting since the menus were added.
+2. Prioritize a complete Windows playthrough before distribution. Check windowed and fullscreen layouts, cold saves, quiet sound cues and Theo’s silhouette on the lower landing in both camera modes. Preserve the original graduation game.
+3. Offer three choices for new design decisions. Include pictures before new modeling work.
 
 ## Keeping these files current
 

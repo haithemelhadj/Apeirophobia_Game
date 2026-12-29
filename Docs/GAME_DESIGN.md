@@ -42,13 +42,16 @@ The usual loop is to notice a clue, test the room, make a route, take a risk and
 | C2 · The Listening Wall | Crawl under the service main, retrieve the sleeve and repair the connection. Draw the Keeper away, climb to open the return valve, then come back and compare the three replies. Answer the one that waits. The knock arrives before Theo touches the horn. |
 | C3.1 · The Clockwork Landing | Wait for the unseen steps at the bottom door. The next trail doubles back. At the second right-hand door, wait through the two knocks and the silence that follows. The top door opens. |
 
-## Chosen continuation
+## Demo ending
 
-The Empty Lift and Listening Wall lead into **The Landing That Waited**. The selected sequence is Clockwork Landing → Drowned Stair → Coat That Waited.
+The Clockwork Landing closes the playable story. The player has kept Theo's promise by waiting. At the top door the clock stops, the camera approaches Theo, and the dormitory exchange returns in captions. “021?” “Present.” “023?” Two knocks come from beside him. Theo looks back. The screen fades before the player sees anyone else.
 
-- **C3.1 · The Clockwork Landing** is playable. Leaving alone reverses the clock. A completed wait advances the minute hand by a third of a turn and moves the paper bird. Releasing early lets Theo retry in place. A wrong door preserves a completed wait.
-- **C3.2 · The Drowned Stair** is the next approved concept. Floodwater reflects a lit door where the real landing is dark. The discrepancy suggests a route.
-- **C3.3 · The Coat That Waited** is approved for later. A wet coat, two hooks and a folded bird recall the dormitory. Keep the friend unseen and the ending open.
+Leaving alone reverses the clock. A completed wait advances the minute hand by a third of a turn and moves the paper bird. Releasing early lets Theo retry in place. A wrong door preserves a completed wait.
+
+Keep the identity of the person answering open. The demo stands on its own. Two concepts remain available for a possible Part 2.
+
+- **The Drowned Stair** uses floodwater to reflect a lit door where the real landing is dark. The discrepancy suggests a route.
+- **The Coat That Waited** recalls the dormitory with a wet coat, two hooks and a folded bird.
 
 ## Controls and feedback
 
@@ -59,7 +62,10 @@ The Empty Lift and Listening Wall lead into **The Landing That Waited**. The sel
 | F | Contextual physical action such as pushing, bracing or easing the brake. Tap to toss a marble in the reading room or answer a chosen pipe after testing all three. |
 | Space, Q | Climb at an eligible obstacle, look back. At the tower stairs use Space to ascend and E to descend. At a door hold F to wait or press E to enter. |
 | N, L, Tab | Revisit the trunk letter, hold it to the lantern, or switch reading style. Outside a note, Tab switches camera. |
-| R | Restart the chapter. |
+| Escape | Close an open document first. Otherwise pause and release the cursor. |
+| R | Confirm a restart from the last saved entrance. |
+
+The title and pause menus support mouse input, arrows or WASD, Enter and Escape. Continue loads the last saved entrance. Patrol catches can return Theo to a nearer place during play. New Game replaces the saved entrance after confirmation.
 
 The tag shows the next available action and relevant items. Let footsteps follow gait and surface. Let the clock fade with distance. Keep mechanical cues distinct from the two knocks and allow a quiet interval for listening.
 

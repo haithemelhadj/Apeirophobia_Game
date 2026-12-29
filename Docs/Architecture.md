@@ -15,6 +15,14 @@ Open `Assets/_Scenes/Gameplay/RollCall.unity` directly. Its authored roots separ
 | `Assets/_Scripts/Legacy` | Previously loose gameplay and menu scripts |
 | `Assets/Settings/Rendering` | Render pipeline assets, renderer and volume profile |
 
+### Demo flow and saving
+
+[DemoMenu](../Assets/_Scripts/RollCall/DemoMenu.cs) owns title, play, pause, confirmations, settings, credits and the final roll call. [DemoMenuView](../Assets/_Scripts/RollCall/DemoMenuView.cs) draws them in the game view. The title frames the existing dormitory. Pause freezes scaled time and the audio listener, with menu sounds on an independent source. The keyboard and mouse share the same selection state. Reading a note takes priority over opening Pause.
+
+The highest entrance reached is saved in `Apeirophobia.RollCall.v1.room` in PlayerPrefs. Keep the ten DemoRoom IDs stable. Volume, sensitivity and the standalone display preference have separate keys. RollCall.BeginAt resets the run, reconstructs the route up to the chosen room and positions Theo at its entrance. In-room catches still use each puzzle’s local retries.
+
+The tower’s final Safe state starts a timed camera move, captions, two knocks and a look back. Play Again starts a fresh run. [DemoBuild](../Assets/_Scripts/Editor/DemoBuild.cs) builds just RollCall.unity for Windows x64 while preserving the graduation game’s scene list.
+
 ### Prompts and notes
 
 `SchoolHud` draws the worn 021 tag and its pencil marks from the puzzle state. The current interaction supplies a world position for the mark. `RollCall` projects it through the active camera and keeps contextual controls on the tag. The toy drawings follow the serialized order of the train, top and boat. The scene uses Koch Antiqua for Theo’s notes and Lumios Typewriter for the school records.

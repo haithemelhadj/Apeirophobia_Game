@@ -64,7 +64,15 @@ The wide camera shows the dial and stairs. Bring the camera in as Theo braces th
 | --- | --- |
 | ![The door reflected in black floodwater](References/DrownedStair-Concept.png) | ![A wet coat in the school cloakroom](References/Coat-Concept.png) |
 
-These last two images are approved for later sections. Retain the cold rain light, amber door and unseen child across the sequence. Check [current state](CURRENT_STATE.md) before extending the scene.
+These two images are reserved for a possible second part. Retain the cold rain light, amber door and unseen child across the sequence. Check [current state](CURRENT_STATE.md) before extending the scene.
+
+## Demo menus and ending
+
+![The live dormitory behind the title](References/DemoTitle.png)
+
+Use the real dormitory, a slowly moving camera, the swaying paper birds, soft rain and the escapement. Keep the left side dark under Koch Antiqua lettering and the school typewriter labels. Check the folded bird divider and selection mark at multiple resolutions. The last roll call keeps the lens with Theo at the upper threshold. Let the second knock and his glance carry the reveal.
+
+![Theo turns at the upper door in Play Mode](References/FinalRollCall.png)
 
 ## Making and reviewing a model
 
