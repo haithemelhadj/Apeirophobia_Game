@@ -10,7 +10,7 @@ namespace Apeirophobia.RollCall
         public GameObject foldedNote;
         public Light glow;
         public Transform[] beds; // The three footboards, in corridor order.
-        public enum Chapter { Sealed, Lowered, Carrying, Replied, Alone, Waiting, Present }
+        public enum Chapter { Sealed, Thread, Lowered, Carrying, Replied, Alone, Waiting, Present }
         public Chapter Stage { get; private set; }
         public bool Reading { get; private set; }
         public int Room => Stage >= Chapter.Alone ? 2 : 0;
@@ -119,10 +119,18 @@ namespace Apeirophobia.RollCall
         public void DrawerOpened()
         {
             if (Stage != Chapter.Sealed) return;
-            Stage = Chapter.Lowered;
+            Stage = Chapter.Thread;
             foldedNote.SetActive(false);
             sounds.PlayOneShot(rustle, .65f);
             Reading = true;
+        }
+
+        public void FreeThread()
+        {
+            if (Stage != Chapter.Thread) return;
+            Stage = Chapter.Lowered;
+            sounds.PlayOneShot(rustle, .48f);
+            Say("The bird dropped. Now I need the trunk.");
         }
 
         public void SlippedThrough()
@@ -248,7 +256,7 @@ namespace Apeirophobia.RollCall
                 {
                     Reading = false;
                     sounds.PlayOneShot(rustle, .43f);
-                    if (!approached) Say("The thread slipped. The bird’s lower now.", 3.2f);
+                    if (!approached) Say("Red thread on the footboards. I remember this game.", 3.2f);
                     approached = true;
                 }
                 return true;
@@ -287,7 +295,7 @@ namespace Apeirophobia.RollCall
                 return SinceAnswer >= 3.1f ? "Through the doorway. One more time." : null;
             if (Stage == Chapter.Alone || Stage == Chapter.Waiting)
                 return Time.time - enteredAt > 14f && !Listening && Thought == null ? "My bed. The one with the moon." : null;
-            if (Stage == Chapter.Carrying) return "N    Read the note";
+            if (Stage == Chapter.Thread || Stage == Chapter.Carrying) return "N    Read the note";
             if (Stage == Chapter.Lowered && CanCatch) return "I can reach it from the lid.";
             if (Stage == Chapter.Lowered) return lowerTime < 19f ? "N    Read the note" : "If I could get the trunk underneath it…      N    Note";
             if (here.z > 4.2f && here.z < 8.6f) return "My thread. It’s caught in the green trunk.";
@@ -301,7 +309,7 @@ namespace Apeirophobia.RollCall
             float t = Time.time;
             if (Stage <= Chapter.Lowered)
             {
-                float drop = Stage == Chapter.Sealed ? 0 : Mathf.SmoothStep(0, 1, lowerTime / .86f);
+                float drop = Stage <= Chapter.Thread ? 0 : Mathf.SmoothStep(0, 1, lowerTime / .86f);
                 Vector3 offset = Vector3.up * ((1 - drop) * .88f + .015f * Mathf.Sin(t * 2.1f));
                 cord.position = threadStart + offset;
                 bird.position = landing + offset;

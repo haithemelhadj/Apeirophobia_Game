@@ -7,6 +7,8 @@ namespace Apeirophobia.RollCall
     public sealed class LibraryThreshold : MonoBehaviour
     {
         public ReadingRoom readingRoom;
+        public LibraryRoutes routes;
+        public bool Inspecting => Reading || routes.Reading || routes.Dialling;
         public GameObject aisle;
         public Transform desk, shelf, table, end;
         public Transform book, lamp, emptyChair, leaf;
@@ -24,7 +26,7 @@ namespace Apeirophobia.RollCall
         public float Exposure { get; private set; }
         public float Darkness => Returning ? Mathf.Clamp01(1.6f - (Time.time-caughtAt)*1.9f) : 0;
 
-        enum Interaction { None, Card, Collect, Place, Reply, Page }
+        enum Interaction { None, Card, Collect, Place, Reply, Page, Strip, Lock }
         Interaction reaching;
         Transform chest, hand;
         Vector3 bookHome, from;
@@ -54,6 +56,7 @@ namespace Apeirophobia.RollCall
 
         public void SetView(bool side)
         {
+            routes.SetView(side);
             foreach (var item in foreground) item.forceRenderingOff=side;
         }
 
@@ -71,6 +74,7 @@ namespace Apeirophobia.RollCall
             book.gameObject.SetActive(true);
             spread.SetActive(false);
             readingRoom.ResetRoom();
+            routes.ResetPuzzle();
             threadLight.enabled = beam.enabled = true;
             sounds.Stop();
         }
@@ -91,8 +95,17 @@ namespace Apeirophobia.RollCall
             until = Time.time + seconds;
         }
 
-        public bool Inspect(Keyboard keys)
+        public bool Inspect(Keyboard keys, TheoContact hands)
         {
+            if (routes.Inspect(keys,out bool unlocked))
+            {
+                if (unlocked)
+                {
+                    reaching = Interaction.Collect;
+                    hands.StartReach(shelf.position);
+                }
+                return true;
+            }
             if (!Reading) return false;
             if (keys != null && (keys.eKey.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame))
             {
@@ -105,7 +118,7 @@ namespace Apeirophobia.RollCall
         }
 
         // A crouched child slips below the sweep. A player can also wait for it to pass.
-        public bool Watch(Vector3 pos, float crouch, float running, float dt)
+        public bool Watch(Vector3 pos, float crouch, float running, float dt, bool committed)
         {
             if (Returning)
             {
@@ -136,8 +149,8 @@ namespace Apeirophobia.RollCall
                 warned = true;
                 Say("It used to follow our footsteps.");
             }
-            bool seen = Stage != Chapter.Read && crouch < .52f &&
-                Vector2.Distance(new Vector2(pos.x,pos.z),new Vector2(spot.x,spot.z)) < 1.11f;
+            bool seen = Stage != Chapter.Read && !committed && crouch < .52f &&
+                Vector2.Distance(new Vector2(pos.x,pos.z),new Vector2(spot.x,spot.z)) < 1.11f + .52f * attention;
             Exposure = Mathf.MoveTowards(Exposure, seen ? 1 : 0, dt*(seen ? 1.55f : 1.9f));
             search.color = Color.Lerp(new Color(1,.81f,.52f),new Color(1,.12f,.045f),Exposure);
             haze.SetColor(Tint, Color.Lerp(new Color(1,.71f,.35f),new Color(1,.19f,.065f),Exposure));
@@ -179,9 +192,9 @@ namespace Apeirophobia.RollCall
             }
             else if (Stage == Chapter.OnShelf && Near(shelf))
             {
-                Prompt = "E    Take the book with the red thread";
+                Prompt = routes.HasStrip ? "E    Turn the clasp" : "Locked. They left a strip on the reading table.";
                 target = shelf;
-                action = Interaction.Collect;
+                if (routes.HasStrip) action = Interaction.Lock;
             }
             else if (Stage == Chapter.Open && readingRoom.CanReply && Near(readingRoom.chairRail))
             {
@@ -192,7 +205,11 @@ namespace Apeirophobia.RollCall
             else if (Near(table))
             {
                 target = table;
-                if (Stage == Chapter.OnShelf) Prompt = "Two chairs. Where’s our book?";
+                if (Stage == Chapter.OnShelf)
+                {
+                    Prompt = routes.HasStrip ? "The clasp is back on the red book." : "E    Take the seating plan";
+                    if (!routes.HasStrip) action = Interaction.Strip;
+                }
                 else if (Stage == Chapter.Carrying)
                 {
                     Prompt = "E    Open The Nightingale";
@@ -219,11 +236,16 @@ namespace Apeirophobia.RollCall
                     Prompt = "I still have my page.";
                 else if (pos.z > end.position.z - 1.28f)
                 {
-                    if (Stage == Chapter.OnShelf) Prompt = "The overdue book is still on the shelf.";
+                    if (Stage == Chapter.OnShelf) Prompt = routes.HasStrip ? "The clasp is back on the red book." : "Something on the reading table.";
                     if (Stage == Chapter.Carrying) Prompt = "The table is set for two.";
                 }
             }
             if (action==Interaction.None || keys==null || !keys.eKey.wasPressedThisFrame) return false;
+            if (action == Interaction.Lock)
+            {
+                routes.OpenLock();
+                return true;
+            }
             reaching=action;
             if (action == Interaction.Reply)
                 hands.StartReach(target.position, readingRoom.Tap, stepBack: new Vector3(.43f,0,-.45f));
@@ -236,6 +258,9 @@ namespace Apeirophobia.RollCall
             if (reaching != Interaction.Reply) sounds.PlayOneShot(rustle,.6f);
             switch(reaching)
             {
+                case Interaction.Strip:
+                    routes.TakeStrip();
+                    break;
                 case Interaction.Card:
                     Reading = true;
                     until = 0;
@@ -283,7 +308,11 @@ namespace Apeirophobia.RollCall
 
         public bool ReachStacks(Transform player) => Stage == Chapter.Read && readingRoom.CanLeave &&
             player.position.z > end.position.z;
-        public void DrawSlip(float width,float height) => slip.Draw(width,height,Stage == Chapter.Read);
+        public void DrawSlip(float width,float height)
+        {
+            if (Reading) slip.Draw(width,height,Stage == Chapter.Read);
+            else routes.Draw(slip,width,height);
+        }
         void OnDestroy() => slip?.Dispose();
     }
 }

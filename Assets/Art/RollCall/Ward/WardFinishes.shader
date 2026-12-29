@@ -3,6 +3,7 @@ Shader "Apeirophobia/Ward finishes"
     Properties {
         _Weave ("Fabric", Range(0,1)) = 0
         _Value ("Reflectance", Range(.5,2)) = 1
+        [HideInInspector] _Cutaway("Camera cutaway",Range(0,1))=0
         [HideInInspector] _Cull("Cull",Float)=0
     }
     SubShader
@@ -25,6 +26,7 @@ Shader "Apeirophobia/Ward finishes"
             CBUFFER_START(UnityPerMaterial)
                 float _Weave;
                 float _Value;
+                float _Cutaway;
             CBUFFER_END
             struct Data {float4 pos:SV_POSITION;float3 world:TEXCOORD0;float3 normal:TEXCOORD1;float3 local:TEXCOORD2;half4 tint:COLOR;float fog:TEXCOORD3;};
             Data Vert(float4 vertex:POSITION,float3 normal:NORMAL,half4 col:COLOR){
@@ -53,6 +55,11 @@ Shader "Apeirophobia/Ward finishes"
             }
             half4 Frag(Data i, FRONT_FACE_TYPE facing : FRONT_FACE_SEMANTIC):SV_Target
             {
+                if (_Cutaway > .001)
+                {
+                    float noise = frac(52.982 * frac(dot(floor(i.pos.xy),float2(.06711056,.00583715))));
+                    clip(noise-_Cutaway);
+                }
                 half3 n=normalize(i.normal);
                 half3 eye=GetWorldSpaceNormalizeViewDir(i.world);
                 n*=IS_FRONT_VFACE(facing,1.0,-1.0);

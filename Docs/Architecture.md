@@ -21,6 +21,16 @@ Open `Assets/_Scenes/Gameplay/RollCall.unity` directly. Its authored roots separ
 
 Run `ArtSource/Audio/reading_room.py` with Python, NumPy and SciPy to regenerate the draft and chair scrape. Run `ArtSource/Dormitory/keepsakes.py` in Blender 5 background mode to regenerate the enamel tags, bobbin and wax.
 
+### Red thread and night rounds
+
+After the drawer opens, `PaperSignal` waits in the Thread chapter. `NightRounds` handles the moving lamp, three footboard reels and the order on the letter. Each correct pull turns a reel and changes its glow from red to amber. A wrong pull restarts the sequence, counting a new first pull immediately. Once linked, the original trunk push and bird climb become available. The patrol returns while Theo carries the bird. Crouching and the narrow strip at the footboards give cover. Running makes the lamp detect him farther away. Getting caught sends him to the edge of the patrol without losing the bird or his progress.
+
+### Book clasp and return carts
+
+`LibraryRoutes` owns the lock, seating strip and two crossings. `LibraryThreshold` still owns the red book and reading-room story. While inspecting the plan or turning the wheels, input goes to the page and stops moving Theo. Opening the clasp resumes the original pickup animation. The carts use the same hand and climb animation as the dormitory trunk. The bridge clearance and Theo’s headroom check keep him crouched underneath. The cart and bridge in the second bay exchange positions during the fold. Foreground obstacles fade when they block the camera.
+
+Regenerate the reels, carts and clasp from `ArtSource/Dormitory/night_rounds.py` with Blender 5 in background mode. Keep each cart’s width, clearance and landing distances in sync with the scene colliders.
+
 ### Closed stacks
 
 `ClosedStacks` lives under the library in the Roll Call scene. The arch and repeat markers define one bay. Crossing the second marker moves Theo back by the distance between the two, retaining his speed, camera offset and overshoot. The reading room remains reachable. A shelf closes across the route while off camera. Stop, wait for the trailing footfall and look back to release it. The last doors open onto the copy room.

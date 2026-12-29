@@ -7,7 +7,7 @@ namespace Apeirophobia.RollCall
     internal sealed class FoldedLetter
     {
         const int W = 920, H = 536;
-        readonly Texture2D paper;
+        readonly Texture2D paper, stationery;
         readonly Font hand;
         readonly bool ledger;
         GUIStyle ink, hint;
@@ -52,6 +52,10 @@ namespace Apeirophobia.RollCall
             }
             if (ledger)
             {
+                // Keep the seating plan free of the register's ink and crossed-out names.
+                stationery = new Texture2D(W,H,TextureFormat.RGBA32,true) { name="Seating plan" };
+                stationery.SetPixels32(pixels);
+                stationery.Apply(true,true);
                 Line(91,140,837,140,pencil,1);
                 Line(91,328,837,328,pencil,1);
                 Line(231,140,231,328,pencil,1);
@@ -135,10 +139,11 @@ namespace Apeirophobia.RollCall
             else
             {
                 Write("Theo,",0);
-                Write("If the words get stuck again,",2);
-                Write("send me the bird with",3);
+                Write("Pull the red loops in order.",1);
+                Write("Boards, open window, moon.",2);
                 ink.normal.textColor=new Color(.49f,.117f,.058f);
-                Write("the red thread.",4);
+                Write("Send me the bird where",3);
+                Write("the window is boarded up.",4);
                 ink.normal.textColor=new Color(.18f,.125f,.087f);
                 Write("I’ll knock twice.",6);
                 Write("We’ll answer together.",7);
@@ -150,6 +155,63 @@ namespace Apeirophobia.RollCall
             GUI.color=old;
         }
 
-        public void Dispose() => Object.Destroy(paper);
+        public void DrawLock(float width, float height, int[] wheels, int selected, bool jammed)
+        {
+            hint ??= new GUIStyle { font=hand, fontSize=28, alignment=TextAnchor.MiddleCenter };
+            Matrix4x4 before = GUI.matrix;
+            Color old = GUI.color;
+            int size = hint.fontSize;
+            void Fill(Rect rect,Color color)
+            {
+                GUI.color = color;
+                GUI.DrawTexture(rect,Texture2D.whiteTexture);
+                GUI.color = Color.white;
+            }
+            void Line(string value,float x,float y,float span,int points,Color tint)
+            {
+                hint.normal.textColor = tint;
+                hint.fontSize = points;
+                GUI.Label(new Rect(x,y,span,points*1.58f),value,hint);
+            }
+            var gold = new Color(.94f,.76f,.48f);
+            var brown = new Color(.18f,.1f,.056f);
+            var red = new Color(.53f,.1f,.05f);
+            var ivory = new Color(1,.93f,.75f);
+            Fill(new Rect(0,0,width,height),new Color(.012f,.012f,.018f,.77f));
+            float scale = Mathf.Min(width/1090f,height/822f);
+            GUI.matrix = Matrix4x4.TRS(new Vector3(width*.5f,height*.5f),Quaternion.identity,Vector3.one*scale);
+            float top = wheels == null ? -258 : -368;
+            GUI.DrawTexture(new Rect(-460,top,920,536),stationery);
+            Line("THE NIGHTINGALE     /     Seating plan",-450,top+31,900,33,red);
+            Line("Save the empty place between us.",-450,top+122,900,44,brown);
+            Line("I’ll sit on your left, Theo.",-450,top+187,900,44,brown);
+            Line("023",201,top+244,160,41,red);
+            Line("014    Empty        021    Theo        023    Overdue",-450,top+334,900,30,brown);
+            Line("The clasp takes the last digit of each bed, left to right.",-450,top+387,900,29,red);
+            if (wheels != null)
+            {
+                Fill(new Rect(-213,98,426,171),new Color(.38f,.23f,.105f));
+                Fill(new Rect(-207,104,414,159),new Color(.076f,.055f,.048f));
+                for (int i=0;i<3;i++)
+                {
+                    float x = -119+i*119;
+                    Fill(new Rect(x-48,121,96,126),i==selected ? gold : new Color(.23f,.2f,.165f));
+                    Fill(new Rect(x-43,126,86,116),new Color(.112f,.137f,.14f));
+                    Line(wheels[i].ToString(),x-43,130,86,66,i==selected ? ivory : gold);
+                }
+                Line(jammed ? "The clasp holds." : "A / D    Select          W / S    Turn",-470,282,940,30,ivory);
+                Line("E    Try clasp           Esc    Leave",-470,335,940,28,gold);
+            }
+            else Line("E    Keep the strip",-470,297,940,32,ivory);
+            hint.fontSize = size;
+            GUI.matrix = before;
+            GUI.color = old;
+        }
+
+        public void Dispose()
+        {
+            Object.Destroy(paper);
+            if (stationery) Object.Destroy(stationery);
+        }
     }
 }

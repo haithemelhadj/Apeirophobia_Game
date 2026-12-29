@@ -19,6 +19,7 @@ namespace Apeirophobia.RollCall
         public float pushLimit = 1.35f;
         PaperSignal signal;
         Vector3 bedTarget;
+        BoxCollider bin;
         bool touched, catching, sounded;
         System.Action onContact;
         Vector3 stepAway;
@@ -107,6 +108,8 @@ namespace Apeirophobia.RollCall
 
         void Finish()
         {
+            if (bin) bin.enabled = true;
+            bin = null;
             trunk.enabled = passage.enabled = true;
             action = Action.None;
             Prompt = null;
@@ -116,6 +119,7 @@ namespace Apeirophobia.RollCall
         {
             if (luggage != null)
                 foreach (var part in luggage) if (part) part.SetPropertyBlock(null);
+            if (bin) bin.enabled = true;
             if (trunk) trunk.enabled = true;
             if (passage) passage.enabled = true;
         }
@@ -171,6 +175,19 @@ namespace Apeirophobia.RollCall
             if (action == Action.None && keys.spaceKey.wasPressedThisFrame)
                 Begin(Action.Climb, climb, side);
             return action != Action.None;
+        }
+
+        // Keep the same climb trajectory and hand contacts on the library bins.
+        public void Vault(BoxCollider obstacle, float side)
+        {
+            Begin(Action.Climb, climb, side);
+            catching = false;
+            bin = obstacle;
+            caseStart = obstacle.transform.position;
+            caseStart.x = Mathf.Clamp(start.x,bin.bounds.min.x+.26f,bin.bounds.max.x-.26f);
+            mark = caseStart - axis * EndDistance;
+            approachTime = Mathf.Max(.18f,Vector3.Distance(start,mark) / 1.18f,
+                Mathf.Abs(Mathf.DeltaAngle(yaw, heading)) / 580f);
         }
 
         public void StartBed(Vector3 target, bool answer) => StartReach(target, signal.TouchBed, answer);
@@ -307,8 +324,8 @@ namespace Apeirophobia.RollCall
                     complete = release >= .21f;
                     break;
                 case Action.Climb:
-                    // Only the case collider is suspended for this authored crossing.
-                    trunk.enabled = false;
+                    if (bin) bin.enabled = false;
+                    else trunk.enabled = false;
                     if (catching)
                     {
                         // Pause over the lid while Theo reaches for the thread.
