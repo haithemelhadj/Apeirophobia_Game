@@ -256,6 +256,8 @@ namespace Apeirophobia.RollCall
             return false;
         }
 
+        public Vector3 PromptPoint => beds[Carrying ? Boards : Moon].position + Vector3.up*.55f;
+
         public bool TryBed(Keyboard keys)
         {
             if (!Carrying && Stage != Chapter.Alone && Stage != Chapter.Waiting) return false;

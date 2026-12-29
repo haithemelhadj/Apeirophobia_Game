@@ -17,6 +17,7 @@ namespace Apeirophobia.RollCall
         public bool Reading { get; private set; }
         public bool Dialling { get; private set; }
         public string Prompt { get; private set; }
+        public Vector3? PromptPoint { get; private set; }
         readonly int[] wheels = new int[3];
         int column;
         float rejected;
@@ -103,6 +104,7 @@ namespace Apeirophobia.RollCall
             ClosedStacks.Passage passage)
         {
             Prompt = null;
+            PromptPoint = null;
             if (passage == ClosedStacks.Passage.Returned) Swap(true);
             if (hands.Busy) return false;
             foreach (var bin in bins)
@@ -110,6 +112,7 @@ namespace Apeirophobia.RollCall
                 Vector3 d = pos - bin.transform.position;
                 float gap = Mathf.Abs(d.z);
                 if (gap > 1.25f) continue;
+                PromptPoint = bin.bounds.center + Vector3.up*bin.bounds.extents.y;
                 if (Mathf.Abs(d.x) <= .69f)
                 {
                     if (gap < .53f) return false;

@@ -10,7 +10,7 @@ A dark-themed 3D puzzle platformer built in Unity. Explore fractured memories an
 
 On `ReworkedApeirophobia`, open [RollCall.unity](Assets/_Scenes/Gameplay/RollCall.unity) in Unity 6000.3.24f1 and press Play. The dormitory and library form a continuous chapter. The original menu and build order still launch the graduation project.
 
-Use **WASD** to walk, **Shift** to run, **C** to crouch and **E** to interact. Hold **F** to push and use **Space** to climb. **Q** looks back, **N** revisits the letter, **Tab** switches camera and **R** restarts the chapter.
+Use **WASD** to walk, **Shift** to run, **C** to crouch and **E** to interact. Hold **F** to push and use **Space** to climb. **Q** looks back, **N** revisits the trunk letter, **Tab** switches camera and **R** restarts the chapter. While reading, press **L** to lift or lower the trunk letter at the lantern, **Tab** to switch type and **E** to put the paper away. The pencil mark shows the active object. Bed tag 021 tracks the items Theo needs in the current puzzle.
 
 See the [project map](Docs/Architecture.md) and [Play Mode checklist](Docs/Testing.md) for the current work.
 

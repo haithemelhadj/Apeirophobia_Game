@@ -22,6 +22,7 @@ namespace Apeirophobia.RollCall
         public bool Reading { get; private set; }
         public bool Returning { get; private set; }
         public string Prompt { get; private set; }
+        public Vector3? PromptPoint { get; private set; }
         public string Memory => Time.time < until ? memory : null;
         public float Exposure { get; private set; }
         public float Darkness => Returning ? Mathf.Clamp01(1.6f - (Time.time-caughtAt)*1.9f) : 0;
@@ -40,9 +41,9 @@ namespace Apeirophobia.RollCall
         MaterialPropertyBlock haze;
         static readonly int Tint = Shader.PropertyToID("_Tint");
 
-        public void Initialize(Font lettering, PaperSignal signal, TheoGait gait, Animator model)
+        public void Initialize(Font lettering, Font print, PaperSignal signal, TheoGait gait, Animator model)
         {
-            slip = new FoldedLetter(lettering,true);
+            slip = new FoldedLetter(lettering,print,true);
             sounds = gameObject.AddComponent<AudioSource>();
             sounds.playOnAwake = false;
             rustle = signal.rustle;
@@ -97,6 +98,7 @@ namespace Apeirophobia.RollCall
 
         public bool Inspect(Keyboard keys, TheoContact hands)
         {
+            if (Inspecting) slip.UpdateReading(keys,false);
             if (routes.Inspect(keys,out bool unlocked))
             {
                 if (unlocked)
@@ -167,6 +169,7 @@ namespace Apeirophobia.RollCall
         public bool Walk(Transform player, Keyboard keys, TheoContact hands, bool available)
         {
             Prompt = null;
+            PromptPoint = null;
             Vector3 pos = player.position;
             if (!noticed && pos.z > desk.position.z-3.7f)
             {
@@ -240,6 +243,7 @@ namespace Apeirophobia.RollCall
                     if (Stage == Chapter.Carrying) Prompt = "The table is set for two.";
                 }
             }
+            if (action != Interaction.None) PromptPoint = target.position + Vector3.up*.18f;
             if (action==Interaction.None || keys==null || !keys.eKey.wasPressedThisFrame) return false;
             if (action == Interaction.Lock)
             {

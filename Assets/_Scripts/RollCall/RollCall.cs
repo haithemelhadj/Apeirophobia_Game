@@ -11,7 +11,7 @@ namespace Apeirophobia.RollCall
         public DormitoryPass room;
         public Camera view;
         public Animator theo;
-        public Font lettering;
+        public Font lettering, schoolPrint;
         public LibraryThreshold library;
         public ClosedStacks stacks;
         public CopyRoom copyRoom;
@@ -32,6 +32,7 @@ namespace Apeirophobia.RollCall
         TheoContact contact;
         PaperSignal signal;
         FoldedLetter letter;
+        SchoolHud hud;
         AudioSource sounds;
         public AudioClip[] escapement;
         AudioSource clockSound;
@@ -57,7 +58,8 @@ namespace Apeirophobia.RollCall
             signal = GetComponent<PaperSignal>();
             signal.Initialize(contact, theo, gait);
             keepsakes.Initialize(theo,room,length,ShowRoom);
-            letter = new FoldedLetter(lettering);
+            hud = new SchoolHud(schoolPrint,lettering);
+            letter = new FoldedLetter(lettering,schoolPrint);
             orbit.Initialize(view);
             spawn = transform.position;
             before = Instantiate(room, room.transform.position - length * Vector3.forward, room.transform.rotation);
@@ -73,7 +75,7 @@ namespace Apeirophobia.RollCall
             clockSound.dopplerLevel = 0;
             clockSound.minDistance = 18f;
             clockSound.outputAudioMixerGroup = sounds.outputAudioMixerGroup;
-            library.Initialize(lettering, signal, gait, theo);
+            library.Initialize(lettering, schoolPrint, signal, gait, theo);
             stacks.Initialize(gait, library.readingRoom);
             copyRoom.Initialize(gait);
             balance.Initialize(gait,signal);
@@ -103,6 +105,7 @@ namespace Apeirophobia.RollCall
             copyRoom.ResetRoom();
             balance.ResetRoom();
             signal.Restart();
+            letter.Lower();
             rounds.ResetRounds(MoveOrigin);
             keepsakes.Restart();
             if (contact) contact.ResetProps();
@@ -163,8 +166,10 @@ namespace Apeirophobia.RollCall
                 ShowRoom();
                 emptyNeighbours = true;
             }
+            if (signal.Reading) letter.UpdateReading(keys,true);
             if (signal.HandleNote(keys))
             {
+                if (!signal.Reading) letter.Lower();
                 return;
             }
             bool previous = orbit.SideView;
@@ -308,6 +313,7 @@ namespace Apeirophobia.RollCall
         {
             if (clockSound) Destroy(clockSound.gameObject);
             letter?.Dispose();
+            hud?.Dispose();
         }
 
         void OnGUI()
@@ -366,18 +372,25 @@ namespace Apeirophobia.RollCall
                 bool inStacks = Answered && transform.position.z >= room.transform.position.z + length;
                 bool beyond = inStacks && stacks.Stage != ClosedStacks.Passage.Shut && transform.position.z > library.end.position.z;
                 bool seeking = signal.Stage == PaperSignal.Chapter.Sealed;
-                string line = beyond ? balance.Message ?? stacks.Thought : inStacks ? library.Memory :
+                string line = beyond ? stacks.Thought : inStacks ? library.Memory :
                     seeking ? keepsakes.Thought ?? signal.Thought : signal.Thought;
-                if (line != null) Caption(.13f, line, text, 1);
+                if (beyond && balance.Message != null) letter.DrawScrap(w,h);
+                else if (line != null) Caption(.13f, line, text, 1);
                 string instruction = beyond ? balance.Prompt ?? copyRoom.Prompt ?? library.routes.Prompt ?? stacks.Prompt
                     : inStacks ? library.routes.Prompt ?? library.Prompt
                     : contact.Prompt ?? signal.Prompt ?? (seeking ? keepsakes.Prompt : null) ?? rounds.Prompt ?? signal.Hint();
-                if (!string.IsNullOrEmpty(instruction))
-                    Caption(.89f, instruction, text, 1);
-                if (age < 7 && signal.Stage == PaperSignal.Chapter.Sealed && instruction == null && line == null)
+                Vector3? point = beyond ? balance.PromptPoint ?? library.routes.PromptPoint :
+                    inStacks ? library.routes.PromptPoint ?? library.PromptPoint :
+                    contact.Prompt != null ? contact.PromptPoint :
+                    signal.Prompt != null ? signal.PromptPoint : seeking ? keepsakes.PromptPoint : null;
+                if (age < 7 && seeking && instruction == null && line == null)
                 {
                     Caption(0.12f, "R O L L   C A L L", title, Mathf.Clamp01(4 - age));
                     Caption(0.91f, orbit.SideView ? "A/D   Walk     W/S   Depth     Shift   Run     C   Crouch     Q   Look back     Tab   Camera" : "WASD   Walk     Shift   Run     C   Crouch     Q   Look back     Click   Look     Tab   Camera", text, Mathf.Clamp01(7 - age));
+                }
+                else
+                {
+                    hud.Draw(this,signal,contact.Busy ? null : instruction,point);
                 }
             }
         }

@@ -34,6 +34,7 @@ namespace Apeirophobia.RollCall
         }
         public bool Busy => action != Action.None;
         public string Prompt { get; private set; }
+        public Vector3? PromptPoint { get; private set; }
 
         enum Action { None, Unlatch, Open, Close, Push, Climb, Squeeze, Bed, Answer }
         Action action;
@@ -130,6 +131,7 @@ namespace Apeirophobia.RollCall
         public bool Tick(Keyboard keys, float dt, bool hasKey)
         {
             Prompt = null;
+            PromptPoint = null;
             if (dt <= 0) return action != Action.None;
             if (action != Action.None)
             {
@@ -142,6 +144,7 @@ namespace Apeirophobia.RollCall
             Vector3 gap = pos - passage.transform.position;
             if (Mathf.Abs(gap.x) < .39f && Mathf.Abs(gap.z) >= .47f && Mathf.Abs(gap.z) < 1.16f)
             {
+                PromptPoint = passage.transform.position + Vector3.up*.62f;
                 Prompt = "E    Squeeze through";
                 if (use) Begin(Action.Squeeze, squeeze, -Mathf.Sign(gap.z));
                 return action != Action.None;
@@ -151,6 +154,7 @@ namespace Apeirophobia.RollCall
             float side = -Mathf.Sign(offset.z);
             float distance = Mathf.Abs(offset.z);
             if (Mathf.Abs(offset.x) > .49f || distance < .53f || distance > 1.18f + (opened ? DrawerTravel : 0)) return false;
+            PromptPoint = new Vector3(trunk.bounds.center.x,trunk.bounds.max.y,trunk.bounds.center.z);
             if (!unlocked && !hasKey)
             {
                 Prompt = "Locked. Where did I hide the key?";

@@ -28,6 +28,7 @@ namespace Apeirophobia.RollCall
         public enum Passage { Outside, Alone, Calling, Waiting, Together, Through }
         public Passage Stage { get; private set; }
         public string Prompt { get; private set; }
+        public Vector3? PromptPoint { get; private set; }
         public string Message => readTime > 0 ? "“You said you’d wait for me.”     021" : null;
         public bool Finished { get; private set; }
 
@@ -142,6 +143,7 @@ namespace Apeirophobia.RollCall
         public bool Tick(Vector3 pos, Keyboard keys, TheoContact hands, bool available, float dt)
         {
             Prompt = null;
+            PromptPoint = null;
             if (Stage == Passage.Outside)
             {
                 if (pos.z < entranceStop.transform.position.z - 2.14f) return false;
@@ -164,6 +166,7 @@ namespace Apeirophobia.RollCall
                 if (atGate > 1.6f) Prompt = "I can’t stand on both.";
                 if (standing >= 0 && available)
                 {
+                    PromptPoint = stations[standing].brass.position;
                     Prompt = "E    Knock";
                     if (use)
                     {
@@ -239,6 +242,7 @@ namespace Apeirophobia.RollCall
                 readingLight.intensity = .14f + pull * .98f;
                 if (available && age > 1.24f && Mathf.Abs(pos.z - note.position.z) < .92f && readTime == 0)
                 {
+                    PromptPoint = note.position + Vector3.up*.14f;
                     Prompt = read ? "E    Read again" : "E    Read the slip";
                     if (use)
                     {

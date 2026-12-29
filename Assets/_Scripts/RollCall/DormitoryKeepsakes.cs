@@ -34,6 +34,7 @@ namespace Apeirophobia.RollCall
         public int Found { get; private set; }
         public bool OnWatch => Found > 0;
         public string Prompt { get; private set; }
+        public Vector3? PromptPoint { get; private set; }
         public string Thought { get; private set; }
 
         // Render the same layout through the two doorways. Only the central
@@ -191,6 +192,7 @@ namespace Apeirophobia.RollCall
         public bool Tick(Vector3 pos, Keyboard keys, TheoContact hands, bool standing,float dt)
         {
             Prompt = null;
+            PromptPoint = null;
             age += dt;
             Animate(dt);
             memoryTime = Mathf.Max(0,memoryTime-dt);
@@ -215,6 +217,7 @@ namespace Apeirophobia.RollCall
                 float side = item.toy.position.x < -2f ? 1f : Mathf.Sign(gap.x);
                 if (gap.x*side < -.12f) continue;
                 var point = item.toy.position + new Vector3(.13f*side,.17f,0);
+                PromptPoint = item.toy.position + Vector3.up*.47f;
                 Prompt = standing ? "E    Pick up the " + item.label : "Stand to reach the " + item.label;
                 if (use)
                 {
@@ -226,6 +229,7 @@ namespace Apeirophobia.RollCall
             }
             if (Returned && !HasKey && Near(hidden))
             {
+                PromptPoint = hidden + Vector3.up*.64f;
                 Prompt = standing ? "E    Reach under the doll" : "Stand beside the chair";
                 if (use)
                 {

@@ -15,6 +15,12 @@ Open `Assets/_Scenes/Gameplay/RollCall.unity` directly. Its authored roots separ
 | `Assets/_Scripts/Legacy` | Previously loose gameplay and menu scripts |
 | `Assets/Settings/Rendering` | Render pipeline assets, renderer and volume profile |
 
+### Prompts and notes
+
+`SchoolHud` draws the worn 021 tag and its pencil marks from the puzzle state. The current interaction supplies a world position for the mark. `RollCall` projects it through the active camera and keeps contextual controls on the tag. The toy drawings follow the serialized order of the train, top and boat. The scene uses Koch Antiqua for Theo’s notes and Lumios Typewriter for the school records.
+
+`FoldedLetter` caches the front and backlit artwork. During inspection, L toggles the lantern reveal on the trunk letter and Tab toggles clear text without moving the camera. Both styles respect the reveal. The library card and seating plan share the school stationery. The last slip uses a short handwritten insert while Theo keeps moving.
+
 ### Library interactions
 
 `LibraryThreshold` owns the book and gates the progression from the shelf to the table, chair 023 and the right page. `ReadingRoom` uses the original 1.33-second interval for its pair of knocks. `TheoContact.StartReach` invokes a callback at hand contact and can step Theo out of a recess before returning control. The reading sequence pauses outside the table area until Theo returns. The borrowing card is optional.
