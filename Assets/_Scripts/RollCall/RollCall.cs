@@ -77,7 +77,7 @@ namespace Apeirophobia.RollCall
             clockSound.outputAudioMixerGroup = sounds.outputAudioMixerGroup;
             library.Initialize(lettering, schoolPrint, signal, gait, theo);
             stacks.Initialize(gait, library.readingRoom,library.rules);
-            copyRoom.Initialize(gait);
+            copyRoom.Initialize(gait,library.shift);
             balance.Initialize(gait,signal);
             ResetRun();
             SetView();
@@ -86,6 +86,7 @@ namespace Apeirophobia.RollCall
         void SetView()
         {
             library.SetView(orbit.SideView);
+            library.shift.View(orbit.SideView);
             stacks.SetView(orbit.SideView);
             copyRoom.SetView(orbit.SideView);
             balance.SetView(orbit.SideView);
@@ -196,9 +197,11 @@ namespace Apeirophobia.RollCall
                 if (library.Watch(transform.position, movement.CrouchAmount, dt, contact, keys))
                 {
                     movement.ResetPose();
-                    MoveOrigin(library.rules.Active ? library.rules.Retry : new Vector3(0,.02f,library.shelf.position.z+.57f));
+                    MoveOrigin(library.shift.Active ? library.shift.Retry : library.rules.Active ? library.rules.Retry : new Vector3(0,.02f,library.shelf.position.z+.57f));
                     gait.Hesitate();
                 }
+                if (!library.Returning && library.shift.Interact(transform.position,keys,contact,
+                    !acting && !crouch && movement.CrouchAmount==0)) return;
                 if (!library.Returning && library.rules.Interact(transform.position,keys,contact,
                     !acting && !crouch && movement.CrouchAmount==0)) return;
                 if (!library.Returning && !acting &&
@@ -229,7 +232,7 @@ namespace Apeirophobia.RollCall
                     float jump = stacks.Advance(pos, movement, glance || turned, dt);
                     if (jump > 0) MoveOrigin(pos - Vector3.forward * jump);
                     if (stacks.Complete) copyRoom.Advance(pos, movement, dt);
-                    if (balance.Finished)
+                    if (balance.Finished && library.shift.Finished)
                     {
                         Finished = true;
                         finishTime = Time.time;
@@ -311,6 +314,7 @@ namespace Apeirophobia.RollCall
             if (Answered)
             {
                 library.routes.ShowPath(view.transform,transform.position,Time.deltaTime);
+                library.shift.Follow();
                 library.keeper.Reveal(transform.position,Time.deltaTime);
             }
         }
@@ -378,16 +382,16 @@ namespace Apeirophobia.RollCall
                 bool inStacks = Answered && transform.position.z >= room.transform.position.z + length;
                 bool beyond = inStacks && stacks.Stage != ClosedStacks.Passage.Shut && transform.position.z > library.end.position.z;
                 bool seeking = signal.Stage == PaperSignal.Chapter.Sealed;
-                string line = beyond ? library.rules.Thought ?? stacks.Thought : inStacks ? library.Memory :
+                string line = beyond ? library.shift.Thought ?? library.rules.Thought ?? stacks.Thought : inStacks ? library.Memory :
                     seeking ? keepsakes.Thought ?? signal.Thought : signal.Thought;
                 if (beyond && balance.Message != null) letter.DrawScrap(w,h);
                 else if (line != null) Caption(.13f, line, text, 1);
-                string instruction = beyond ? balance.Prompt ?? copyRoom.Prompt ?? library.routes.Prompt ?? library.rules.Prompt ?? stacks.Prompt
+                string instruction = beyond ? library.shift.Prompt ?? balance.Prompt ?? copyRoom.Prompt ?? library.routes.Prompt ?? library.rules.Prompt ?? stacks.Prompt
                     : inStacks ? library.routes.Prompt ?? library.Prompt
                     : contact.Prompt ?? signal.Prompt ?? (seeking ? keepsakes.Prompt : null) ?? rounds.Prompt ?? signal.Hint();
                 if (inStacks && library.routes.Prompt != null && library.Watchman.CanToss)
                     instruction += "       F    Toss a marble";
-                Vector3? point = beyond ? balance.PromptPoint ?? library.routes.PromptPoint ?? library.rules.Point :
+                Vector3? point = beyond ? library.shift.Point ?? balance.PromptPoint ?? library.routes.PromptPoint ?? library.rules.Point :
                     inStacks ? library.routes.PromptPoint ?? library.PromptPoint :
                     contact.Prompt != null ? contact.PromptPoint :
                     signal.Prompt != null ? signal.PromptPoint : seeking ? keepsakes.PromptPoint : null;

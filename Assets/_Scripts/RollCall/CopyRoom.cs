@@ -23,13 +23,15 @@ namespace Apeirophobia.RollCall
         readonly TheoFoley.Contact[] trail = new TheoFoley.Contact[6];
         int count, index;
         float start, still, elapsed, due, pulse;
-        bool side, ahead;
+        bool side, ahead, tooSoft;
+        NightShift shift;
         Vector3 left, right, bottom;
         TheoGait gait;
         Renderer nearDoor;
 
-        public void Initialize(TheoGait pose)
+        public void Initialize(TheoGait pose,NightShift patrol)
         {
+            shift = patrol;
             gait = pose;
             gait.Foley.Planted += Remember;
             left = leftDoor.position;
@@ -57,7 +59,7 @@ namespace Apeirophobia.RollCall
             Prompt = null;
             count = index = 0;
             elapsed = still = start = pulse = due = 0;
-            ahead = false;
+            ahead = tooSoft = false;
             stop.SetActive(true);
             lightBeyond.SetActive(false);
             leftDoor.position = left;
@@ -66,6 +68,16 @@ namespace Apeirophobia.RollCall
             mechanism.Stop();
             foreach (var voice in replies) voice.Stop();
             foreach (var pane in panes) pane.intensity = .72f;
+        }
+
+        public void RetryEcho()
+        {
+            if (Stage==Passage.Clear) return;
+            Stage = Passage.Collecting;
+            count = index = 0;
+            still = elapsed = due = 0;
+            tooSoft = false;
+            foreach (var source in replies) source.Stop();
         }
 
         void Remember(TheoFoley.Contact contact)
@@ -121,7 +133,17 @@ namespace Apeirophobia.RollCall
                 bool atGlass = z >= panes[1].transform.position.z - .42f;
                 still = atGlass && motor.Velocity.sqrMagnitude < .012f ? still + dt : 0;
                 if (z > bottom.z - 2.1f && still < .72f) Prompt = "Stand still.";
+                if (tooSoft) Prompt = "Too quiet. Walk a few steps, then stop.";
+                else if (atGlass && still<.72f) Prompt = "Stop. Crouch away from the glass.";
                 if (still < .75f || count < 2) return;
+                int loud = 0;
+                for (int i=0;i<count;i++) if (!trail[i].sneaking) loud++;
+                if (loud<2)
+                {
+                    tooSoft = true;
+                    return;
+                }
+                tooSoft = false;
                 Stage = Passage.Answering;
                 elapsed = 0;
                 due = .27f;
@@ -143,6 +165,7 @@ namespace Apeirophobia.RollCall
                     int bay = Mathf.Min(panes.Length - 1,index * panes.Length / count);
                     var point = panes[bay].transform.position;
                     PlayCopy(trail[index], point, .79f);
+                    if (!trail[index].sneaking) shift.Echo();
                     pulse = 1;
                     panes[bay].intensity = 2.85f;
                     index++;
@@ -150,7 +173,7 @@ namespace Apeirophobia.RollCall
                         ? Mathf.Clamp(trail[index].time - trail[index-1].time,.15f,.85f)
                         : .89f);
                 }
-                if (index == count && elapsed >= due)
+                if (index == count && elapsed >= due && shift.keeper.Position.z<panes[1].transform.position.z-.45f)
                 {
                     Stage = Passage.Clear;
                     elapsed = 0;
@@ -162,7 +185,7 @@ namespace Apeirophobia.RollCall
             if (Stage != Passage.Clear) return;
 
             shutter.position = bottom + Vector3.up * (3.65f * Mathf.SmoothStep(0,1,(elapsed-.16f)/1.68f));
-            if (!ahead && z > bottom.z + .86f)
+            if (!ahead && count>0 && z > bottom.z + .86f)
             {
                 // One of his own steps arrives before he reaches the last desk.
                 ahead = true;

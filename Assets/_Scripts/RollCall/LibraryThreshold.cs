@@ -19,6 +19,7 @@ namespace Apeirophobia.RollCall
         public AudioSource marble;
         public LanternKeeper keeper;
         public KeeperRules rules;
+        public NightShift shift;
         public Librarian Watchman { get; private set; }
         public enum Chapter { OnShelf, Carrying, Open, Answered, Read }
         public Chapter Stage { get; private set; }
@@ -50,6 +51,7 @@ namespace Apeirophobia.RollCall
             rustle = signal.rustle;
             readingRoom.Initialize(this, signal, gait);
             hand = model.GetBoneTransform(HumanBodyBones.RightHand);
+            shift.Initialize(hand);
             Watchman = new Librarian(this,gait,hand);
             chest = model.GetBoneTransform(HumanBodyBones.Chest);
             bookHome = book.position;
@@ -72,6 +74,7 @@ namespace Apeirophobia.RollCall
             reaching = Interaction.None;
             Prompt = null;
             until = 0;
+            shift.ResetShift();
             rules.ResetBay(false);
             Watchman.Reset();
             book.SetPositionAndRotation(bookHome, closed);
@@ -141,8 +144,10 @@ namespace Apeirophobia.RollCall
                 warned = true;
                 Say("He always heard us on the bare boards.");
             }
+            shift.Tick(pos,dt);
             if (!Watchman.Tick(pos,crouch,dt,hands.Busy,hands.Vaulting,keys)) return false;
             if (rules.Active) rules.RetryBay();
+            if (shift.Active) shift.RetryRoom();
             sounds.PlayOneShot(catchSound,.44f);
             Watchman.Reset();
             Returning = true;

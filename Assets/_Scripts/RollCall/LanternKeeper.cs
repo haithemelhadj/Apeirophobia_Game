@@ -31,13 +31,19 @@ namespace Apeirophobia.RollCall
         public Vector3 Position => transform.position;
         public Vector3 Forward => transform.forward;
         public bool InGallery { get; private set; }
+        NightShift shift;
+        public bool Later => shift && shift.Active;
 
-        public Vector3 Route(bool outward) => InGallery ?
+        public Vector3 Route(bool outward) => Later ?
+            anchor+Vector3.forward*(outward ? 2.34f : -1.45f) : InGallery ?
             anchor + Vector3.forward*(outward ? 2.03f : -.84f) : anchor + (outward ?
             new Vector3(-.48f,0,2.64f) : new Vector3(.51f,0,-.98f));
 
         public Vector3 Reachable(Vector3 point)
         {
+            if (Later)
+                return new Vector3(Mathf.Clamp(point.x,-.15f,.14f),0,
+                    Mathf.Clamp(point.z,anchor.z-2.64f,anchor.z+2.49f));
             if (InGallery)
                 return new Vector3(Mathf.Clamp(point.x,-.12f,.14f),0,
                     Mathf.Clamp(point.z,anchor.z-3.6f,anchor.z+2.14f));
@@ -49,12 +55,13 @@ namespace Apeirophobia.RollCall
             return anchor + new Vector3(x,0,z);
         }
 
-        public void ResetRoute(Vector3 origin,bool gallery=false)
+        public void ResetRoute(Vector3 origin,bool gallery=false,NightShift patrol=null)
         {
-            InGallery = gallery;
+            shift = patrol;
+            InGallery = gallery || Later;
             anchor = origin;
             gameObject.SetActive(true);
-            transform.SetPositionAndRotation(Route(gallery),gallery ? Quaternion.Euler(0,180,0) : Quaternion.identity);
+            transform.SetPositionAndRotation(Route(InGallery),InGallery ? Quaternion.Euler(0,180,0) : Quaternion.identity);
             speed = stride = clock = fade = 0;
             momentum = Vector3.zero;
             look = shuffle = plant = turnRate = 0;

@@ -24,7 +24,10 @@ namespace Apeirophobia.RollCall
         readonly int obstacles;
         readonly LanternKeeper keeper;
         KeeperRules Rules => room.rules;
-        Vector3 Origin => Rules.Active ? Rules.Origin : Floor(room.lamp.position);
+        NightShift Later => room.shift;
+        bool Away => Rules.Active || Later.Active;
+        bool Occupied => Rules.Active ? Rules.Occupied : Later.Active && Later.Engrossed;
+        Vector3 Origin => Later.Active ? Later.Origin : Rules.Active ? Rules.Origin : Floor(room.lamp.position);
         Vector3 destination, velocity, lead, check, sweepAxis;
         Vector3 Shelf => Floor(room.lamp.position)+new Vector3(.77f,0,.19f);
         bool counting, shelve;
@@ -61,7 +64,7 @@ namespace Apeirophobia.RollCall
             unreachable = Exposure = lost = pause = priority = age = cooldown = flight = 0;
             State = Behaviour.Patrolling;
             Focus = destination = LastHeard = Origin;
-            keeper.ResetRoute(Focus,Rules.Active);
+            keeper.ResetRoute(Focus,Rules.Active,Later.Active ? Later : null);
             if (impact.isActiveAndEnabled) impact.Stop();
             marble.gameObject.SetActive(false);
             Illuminate();
@@ -78,6 +81,8 @@ namespace Apeirophobia.RollCall
             }
             if (Rules.Active && (next==Behaviour.Suspicious || next==Behaviour.Seizing))
                 Rules.Interrupt();
+            if (Later.Active && (next==Behaviour.Suspicious || next==Behaviour.Seizing))
+                Later.Interrupt();
             State = next;
             keeper.foley.React(next);
             age = 0;
@@ -86,7 +91,7 @@ namespace Apeirophobia.RollCall
         void Footfall(TheoFoley.Contact step)
         {
             if (!enabled || step.sneaking || room.Inspecting || room.Returning) return;
-            if (Rules.Active && Rules.Occupied && !step.running && State==Behaviour.Patrolling) return;
+            if (Occupied && !step.running && State==Behaviour.Patrolling) return;
             Vector3 pos = gait.transform.position;
             float reach = step.running ? 5.4f : 2.25f;
             if (Mathf.Abs(pos.x)<.85f) reach *= .77f;
@@ -124,10 +129,14 @@ namespace Apeirophobia.RollCall
             {
                 case Behaviour.Patrolling:
                 case Behaviour.Returning:
-                    if (Rules.Active)
+                    if (Away)
                     {
                         if (State==Behaviour.Returning) Change(Behaviour.Patrolling);
-                        if (Rules.Guide(keeper,dt,ref goal,ref face,ref pace,ref pose)) break;
+                        if (Later.Active)
+                        {
+                            if (Later.Guide(dt,ref goal,ref face,ref pace,ref pose)) break;
+                        }
+                        else if (Rules.Guide(keeper,dt,ref goal,ref face,ref pace,ref pose)) break;
                         goal = face = route;
                         pace = .72f;
                         if (Vector3.Distance(goal,keeper.Position)<.065f) outward = !outward;
@@ -219,7 +228,7 @@ namespace Apeirophobia.RollCall
                     {
                         // Every other serious lead earns a second look. The marble
                         // always buys a full, predictable crossing.
-                        bool second = priority==2 && (++alarms%2==1);
+                        bool second = !Later.Active && priority==2 && (++alarms%2==1);
                         priority = pause = 0;
                         if (second)
                         {
@@ -325,7 +334,7 @@ namespace Apeirophobia.RollCall
 
         public bool Tick(Vector3 pos,float crouch,float dt,bool committed,bool vault,Keyboard keys)
         {
-            if (room.Stage==LibraryThreshold.Chapter.Read && !Rules.Active)
+            if (room.Stage==LibraryThreshold.Chapter.Read && !Away)
             {
                 if (enabled)
                 {
@@ -334,7 +343,7 @@ namespace Apeirophobia.RollCall
                 }
                 return false;
             }
-            if (Rules.Active && !keeper.InGallery) Reset();
+            if (Away && !keeper.InGallery) Reset();
             enabled = true;
             keeper.foley.Tick(pos,dt,State==Behaviour.Patrolling || State==Behaviour.Tending);
             if (Rules.Active) Rules.Tick(dt);
@@ -343,7 +352,7 @@ namespace Apeirophobia.RollCall
             AdvanceMarble(dt);
             if (!thrown && cooldown<7.55f && marble.gameObject.activeSelf)
                 marble.gameObject.SetActive(false);
-            CanToss = !Rules.Active && State!=Behaviour.Chasing && State!=Behaviour.Seizing &&
+            CanToss = !Away && State!=Behaviour.Chasing && State!=Behaviour.Seizing &&
                 State!=Behaviour.Bracing && State!=Behaviour.Winded && !committed && cooldown<=0 && Mathf.Abs(pos.z-room.lamp.position.z)<3.4f;
             if (CanToss && keys!=null && keys.fKey.wasPressedThisFrame && !keys.eKey.wasPressedThisFrame)
             {
@@ -358,9 +367,9 @@ namespace Apeirophobia.RollCall
             bool seenBefore = Visible;
             // When his hands are full, a low silhouette in the outer spill can
             // slip past. Standing up or brushing his sleeve still gives Theo away.
-            bool distracted = Rules.Active && Rules.Occupied && low && State==Behaviour.Patrolling;
+            bool distracted = Occupied && low && State==Behaviour.Patrolling;
             bool noticed = !distracted || (sample-keeper.flame.position).sqrMagnitude<.78f;
-            Visible = !committed && ((noticed && InLight(sample)) || (distance<.69f && reachable));
+            Visible = !committed && !Later.BehindKeeper(pos,low) && ((noticed && InLight(sample)) || (distance<.69f && reachable));
             // A stationary Theo beyond the cart must not trigger endless bursts.
             unreachable = Visible && Vector3.Distance(keeper.Reachable(Floor(pos)),Floor(pos))>.94f ?
                 unreachable+dt : 0;

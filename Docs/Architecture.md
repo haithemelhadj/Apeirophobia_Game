@@ -65,13 +65,19 @@ Regenerate the doorway, staircase, window, enamel sign and lamp with `ArtSource/
 
 ### The copy room
 
-`CopyRoom` listens for Theo’s last six footfalls past the double doors. It remembers the clips, pitches, levels and times, with no microphone input. When Theo stops by the second or third window, the steps move through the three panes. Intervals are limited to 0.15–0.85 seconds. The shutter rises after the last step. The second reading lamp comes on and one more footfall plays ahead. Both desks carry 021. The room contains no second character. Regenerate the cabinets, windows, lamps and number plates with `ArtSource/Dormitory/copy_room.py` in Blender 5.
+`CopyRoom` listens for Theo’s last six footfalls past the double doors. It remembers the clips, pitches, levels and times, with no microphone input. When Theo stops at the middle window after at least two uncrouched steps in that phrase, the steps move through the three panes. The first audible walking or running contact draws the Keeper toward the first pane. Intervals are limited to 0.15–0.85 seconds. The shutter rises once the phrase has ended and the Keeper has moved past the middle pane. The second reading lamp comes on and one more footfall plays ahead. Both desks carry 021. Theo’s double stays unseen. Regenerate the cabinets, windows, lamps and number plates with `ArtSource/Dormitory/copy_room.py` in Blender 5.
 
 ### Counterweights
 
 `CounterweightRoom` takes over at the doors beyond the two desks. Both stations have a moving treadle, a pilot light, a brass grille and a counterweight. Either station can be first. A reach makes the first knock on hand contact. The reply follows the reading room interval. As Theo leaves, the plate comes back up briefly before the listener takes over, using the last shoe sample and pitch from Theo’s approach. The other plate opens the door when both weights are down. The mechanism latches until restart, so Theo can leave his plate and backtrack safely.
 
 The empty chair moves as a unit with the red scarf and the optional slip. Reading it is independent of progression. The room has no second actor. Regenerate the models with `ArtSource/Dormitory/counterweight.py` in Blender 5 background mode.
+
+### The forbidden archive
+
+`NightShift` assigns the same Lantern Keeper to the windows and then to the archive beyond the paired desks. The patrol is relative to each room. `Librarian` continues to handle hearing, visibility, close contact and pursuit. Disturbing the returns stand redirects his patrol. Theo can crouch behind him on the foreground side, then reach for the key while he sorts. Running can interrupt the routine.
+
+Book and key transfers happen on reach contact. After 22 seconds with the key away from his belt, the Keeper resumes his rounds until the book is disturbed again. A catch before unlocking returns the key. An unlocked grille stays open. Returning the key and reading the register can happen in either order after unlocking. The chapter ends at the far doors once both conditions are met.
 
 ### Theo’s movement sounds
 
