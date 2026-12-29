@@ -101,11 +101,21 @@ A second instance of the Lantern Keeper rig walks the rear service aisle. The th
 
 ### The Drowned Pump Room
 
-After the last boiler plate, `PromisePassage` passes control to `DrownedPump`. The inlet wheel drains the pool. The paper bird drifts to the pinned float and returns when Theo releases it. Back at the wheel, filling the pool raises the float and the gate together. The ladder leads to a timed steam crossing and the current end of the chapter.
+After the last boiler plate, `PromisePassage` passes control to `DrownedPump`. The inlet wheel drains the pool. The paper bird drifts to the pinned float and returns when Theo releases it. Back at the wheel, filling the pool raises the float and the gate together. The ladder leads to a timed steam crossing and the door to the weight gallery.
 
 The Keeper patrols the raised walkway using the elevated route in `LanternKeeper.ResetRoute`. In the shallows, `TheoFoley` foot contacts drive splashes and ripples. The pump's loud interval masks steps. Otherwise, walking and running draw the Keeper to the splash while crouched steps stay quiet. A catch returns Theo to the bank or the released float, preserving his progress.
 
 `ArtSource/DrownedPump` contains the editable Blender file, export script and sound generator. `PumpWater` uses procedural window reflections and receives wake positions from Theo and the paper bird.
+
+### The Empty Lift
+
+`PromisePassage` activates `EmptyLift` when Theo reaches the end of the pump catwalk. The Keeper patrols behind the three iron screens. His facing, distance, Theo’s speed and whether Theo is crouched behind a screen determine detection. A catch returns Theo to the gallery threshold with his carried and deposited weights intact.
+
+The brake controls one shared displacement. The two decks move in opposite directions and their heights always add up to 5.92 metres. The dial shows how far apart they are. Releasing the brake within 0.22 metres of mid-travel aligns the decks and sends the gangway forward. Missing that window rewinds the lift and preserves both weights. The ride uses authored movement while the deck colliders are disabled. Player control resumes when the surfaces are flush.
+
+The satchel on the far car reveals the other bird. The gangway retracts and the car rises to a ladder. The upper landing is the current end of the chapter.
+
+`ArtSource/EmptyLift` contains the Blender file and export script. The models share the scullery PBR shader. Corner colours supply the albedo and the first UV channel stores metallic and smoothness values. The bridge mesh faces the side camera. Its child collider must keep its long axis along world Z.
 
 ### Theo’s movement sounds
 

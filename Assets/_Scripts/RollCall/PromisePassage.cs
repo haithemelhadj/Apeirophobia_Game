@@ -17,6 +17,7 @@ namespace Apeirophobia.RollCall
         public RememberedHall hall;
         public BankedFire boiler;
         public DrownedPump pumps;
+        public EmptyLift lift;
         public enum Beat { Archive, Approach, Holding, Passed, Flight, Hall }
         public Beat Stage { get; private set; }
         public string Prompt { get; private set; }
@@ -24,8 +25,8 @@ namespace Apeirophobia.RollCall
         public string Thought => timeLeft>0 ? words : null;
         public float Tension { get; private set; }
         public float CloseUp { get; private set; }
-        public bool Complete => Stage==Beat.Hall && hall.Complete && pumps.Complete;
-        public float Darkness => Stage==Beat.Hall ? Mathf.Max(hall.Darkness,Mathf.Max(boiler.Darkness,pumps.Darkness)) : Mathf.Max(0,1-Mathf.Abs(fade-.45f)/.45f);
+        public bool Complete => Stage==Beat.Hall && hall.Complete && lift.Stage==EmptyLift.Beat.Safe;
+        public float Darkness => Stage==Beat.Hall ? Mathf.Max(hall.Darkness,Mathf.Max(boiler.Darkness,Mathf.Max(pumps.Darkness,lift.Darkness))) : Mathf.Max(0,1-Mathf.Abs(fade-.45f)/.45f);
         public bool AtDoor => Stage==Beat.Holding || Stage==Beat.Passed;
         float Door => stop.transform.position.z;
         float Arch => archiveStop.transform.position.z;
@@ -49,6 +50,7 @@ namespace Apeirophobia.RollCall
             hall.Initialize(this,contact,pose);
             boiler.Initialize(this,pose,movement,contact);
             pumps.Initialize(this,movement,pose,contact);
+            lift.Initialize(this,movement,pose,contact);
         }
 
         public void View(bool side)
@@ -81,6 +83,7 @@ namespace Apeirophobia.RollCall
             hall.ResetHall();
             boiler.Restore();
             pumps.ResetRoom();
+            lift.Restore();
         }
 
         void RestoreLights()
@@ -304,6 +307,13 @@ namespace Apeirophobia.RollCall
                 {
                     if (boiler.Stage==BankedFire.Beat.Safe)
                     {
+                        if(pumps.Complete)
+                        {
+                            bool riding=lift.Tick(pos,keys,standing,dt,warp);
+                            Prompt=lift.Prompt;
+                            Point=lift.Point;
+                            return riding;
+                        }
                         bool climbing=pumps.Tick(pos,keys,standing,dt,warp);
                         Prompt=pumps.Prompt;
                         Point=pumps.Point;

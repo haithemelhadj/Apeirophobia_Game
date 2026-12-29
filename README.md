@@ -14,6 +14,8 @@ Use **WASD** to walk, **Shift** to run, **C** to crouch and **E** to interact. H
 
 At the intake, use **E** at the red wheel. Step toward the foreground with **S** to enter the lowered basin. Hold **C** to wade quietly or move when the pump is loud. Follow the paper bird. Once the gate rises, use **Space** at the ladder.
 
+Beyond the pump room, crouch behind the iron screens and wait for the Keeper to turn away. Use **E** to carry each weight to the lift. Hold **F** by the brake and release when the needle enters the green band. Cross the bridge and check the satchel.
+
 **Q** looks back, **N** revisits the trunk letter, **Tab** switches camera and **R** restarts the chapter. While reading, press **L** to lift or lower the trunk letter at the lantern, **Tab** to switch type and **E** to put the paper away. The pencil mark shows the active object. Bed tag 021 tracks the items Theo needs in the current puzzle.
 
 See the [project map](Docs/Architecture.md) and [Play Mode checklist](Docs/Testing.md) for the current work.

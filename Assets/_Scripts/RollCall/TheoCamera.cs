@@ -18,6 +18,7 @@ namespace Apeirophobia.RollCall
         public bool SideView { get; private set; } = true;
         float lead, depth;
         Camera view;
+        EmptyLift lift;
         float yaw, targetYaw, pitch, targetPitch, run, arm, returnSpeed;
         Vector3 followOffset;
         public float Yaw => SideView ? -90f : yaw;
@@ -25,6 +26,8 @@ namespace Apeirophobia.RollCall
         public void Initialize(Camera camera)
         {
             view = camera;
+            if (TryGetComponent<RollCall>(out var chapter) && chapter.promise)
+                lift=chapter.promise.lift;
         }
 
         public void ResetView()
@@ -85,6 +88,19 @@ namespace Apeirophobia.RollCall
                 view.fieldOfView = lens;
                 float framing = Mathf.Max(1f, 1.5f / view.aspect);
                 Vector3 focus = new Vector3(depth, 1.38f + basin*(.914f+.256f*transform.position.y) + furnace*.42f - wait*.37f - .075f * motor.CrouchAmount - .54f * answer, transform.position.z + basin*Mathf.Lerp(3.14f,.08f,Mathf.InverseLerp(228,234,transform.position.z)) + lead - wait * .7f + pursuit*.48f);
+                // Reveal both carriers together so the player can read the brake timing.
+                float shaft=Mathf.SmoothStep(0,1,Mathf.InverseLerp(246.4f,251.7f,transform.position.z));
+                float landing=Mathf.SmoothStep(0,1,Mathf.InverseLerp(256.8f,261.1f,transform.position.z));
+                focus.y=Mathf.Lerp(focus.y,4.457f+landing*1.5f,shaft);
+                focus.z=Mathf.Lerp(focus.z,254.76f+lead*.17f+landing*4.63f,shaft);
+                view.fieldOfView=Mathf.Lerp(lens,55.8f-landing*13,shaft);
+                if(lift && lift.SatchelFocus>0)
+                {
+                    // Give the two folded birds a moment of their own before the ascent.
+                    float amount=lift.SatchelFocus;
+                    focus=Vector3.Lerp(focus,lift.bag.position+new Vector3(.19f,.72f,-.14f),amount);
+                    view.fieldOfView=Mathf.Lerp(view.fieldOfView,26.4f,amount);
+                }
                 Quaternion angle = Quaternion.Euler(10.5f+pursuit*4f, -86f+pursuit*34f+wait*31f, 0f);
                 view.transform.SetPositionAndRotation(focus - angle * Vector3.forward * (trackDistance * framing), angle);
                 return;
