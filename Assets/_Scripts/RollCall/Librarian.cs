@@ -22,10 +22,9 @@ namespace Apeirophobia.RollCall
         readonly Transform marble;
         readonly AudioSource impact;
         readonly int obstacles;
-        readonly Vector3 beamSize;
         readonly LanternKeeper keeper;
-        readonly MaterialPropertyBlock haze = new MaterialPropertyBlock();
-        static readonly int Tint = Shader.PropertyToID("_Tint");
+        KeeperRules Rules => room.rules;
+        Vector3 Origin => Rules.Active ? Rules.Origin : Floor(room.lamp.position);
         Vector3 destination, velocity, lead, check, sweepAxis;
         Vector3 Shelf => Floor(room.lamp.position)+new Vector3(.77f,0,.19f);
         bool counting, shelve;
@@ -42,7 +41,6 @@ namespace Apeirophobia.RollCall
             hand = throwingHand;
             marble = room.marble.transform;
             impact = room.marble;
-            beamSize = room.beam.transform.localScale;
             keeper = room.keeper;
             obstacles = Physics.DefaultRaycastLayers & ~(1 << gait.gameObject.layer);
             gait.Foley.Planted += Footfall;
@@ -62,12 +60,10 @@ namespace Apeirophobia.RollCall
             alarms = 0;
             unreachable = Exposure = lost = pause = priority = age = cooldown = flight = 0;
             State = Behaviour.Patrolling;
-            Focus = destination = LastHeard = Floor(room.lamp.position);
-            keeper.ResetRoute(Focus);
+            Focus = destination = LastHeard = Origin;
+            keeper.ResetRoute(Focus,Rules.Active);
             if (impact.isActiveAndEnabled) impact.Stop();
             marble.gameObject.SetActive(false);
-            room.search.transform.position = keeper.flame.position;
-            room.beam.transform.localScale = beamSize;
             Illuminate();
         }
 
@@ -80,6 +76,8 @@ namespace Apeirophobia.RollCall
                 sweepAxis = destination-keeper.Position;
                 if (sweepAxis.sqrMagnitude<.085f) sweepAxis = keeper.Forward*1.7f;
             }
+            if (Rules.Active && (next==Behaviour.Suspicious || next==Behaviour.Seizing))
+                Rules.Interrupt();
             State = next;
             keeper.foley.React(next);
             age = 0;
@@ -88,6 +86,7 @@ namespace Apeirophobia.RollCall
         void Footfall(TheoFoley.Contact step)
         {
             if (!enabled || step.sneaking || room.Inspecting || room.Returning) return;
+            if (Rules.Active && Rules.Occupied && !step.running && State==Behaviour.Patrolling) return;
             Vector3 pos = gait.transform.position;
             float reach = step.running ? 5.4f : 2.25f;
             if (Mathf.Abs(pos.x)<.85f) reach *= .77f;
@@ -125,6 +124,15 @@ namespace Apeirophobia.RollCall
             {
                 case Behaviour.Patrolling:
                 case Behaviour.Returning:
+                    if (Rules.Active)
+                    {
+                        if (State==Behaviour.Returning) Change(Behaviour.Patrolling);
+                        if (Rules.Guide(keeper,dt,ref goal,ref face,ref pace,ref pose)) break;
+                        goal = face = route;
+                        pace = .72f;
+                        if (Vector3.Distance(goal,keeper.Position)<.065f) outward = !outward;
+                        break;
+                    }
                     // On the way back, stop to put a volume in order.
                     bool shelf = shelve && !outward && State==Behaviour.Patrolling;
                     goal = face = shelf ? Shelf : route;
@@ -188,7 +196,7 @@ namespace Apeirophobia.RollCall
                         if (Vector3.Distance(destination,keeper.Reachable(destination))>.94f)
                         {
                             priority = pause = 0;
-                            outward = keeper.Position.z < room.lamp.position.z;
+                            outward = keeper.Position.z < Origin.z;
                             Change(Behaviour.Returning);
                             break;
                         }
@@ -215,8 +223,8 @@ namespace Apeirophobia.RollCall
                         priority = pause = 0;
                         if (second)
                         {
-                            Vector3 desk = Floor(room.lamp.position)+new Vector3(-1.12f,0,1);
-                            Vector3 stack = room.routes.coverShelf.transform.position;
+                            Vector3 desk = Rules.Active ? Rules.Cover : Origin+new Vector3(-1.12f,0,1);
+                            Vector3 stack = Rules.Active ? Rules.bell.position : room.routes.coverShelf.transform.position;
                             check = (destination-desk).sqrMagnitude<(destination-stack).sqrMagnitude ? Floor(desk) : Floor(stack);
                             Change(Behaviour.DoublingBack);
                         }
@@ -226,7 +234,7 @@ namespace Apeirophobia.RollCall
                 case Behaviour.DoublingBack:
                     if (age<1.28f)
                     {
-                        goal = face = keeper.Route(keeper.Position.z<room.lamp.position.z+.47f);
+                        goal = face = keeper.Route(keeper.Position.z<Origin.z+.47f);
                         pace = .83f;
                     }
                     else
@@ -244,68 +252,26 @@ namespace Apeirophobia.RollCall
             }
             keeper.Move(goal,face,pace,dt,pose);
             bool roaming = State==Behaviour.Patrolling || State==Behaviour.Returning;
-            Vector3 ahead = keeper.Position + keeper.Forward*3.18f;
-            // A sound never lets him shine the lantern backwards through his coat.
-            var dir = face - keeper.Position;
-            bool turning = Vector3.Dot(dir.normalized,keeper.Forward)<.48f;
-            Focus = roaming || turning ? ahead : face;
-            Vector3 source = keeper.flame.position;
-            Vector3 aim = Focus + Vector3.up*.49f - source;
-            // Once the bail reaches the target, tilt down instead of shining back
-            // through his body and revealing somebody on the far side.
-            float forward = Vector3.Dot(aim,keeper.Forward);
-            if (forward < .24f)
-            {
-                aim += keeper.Forward*(.24f-forward);
-                aim.y = Mathf.Min(-.34f,aim.y);
-            }
-            var search = room.search.transform;
-            search.SetPositionAndRotation(source, Quaternion.LookRotation(aim));
-            Transform beam = room.beam.transform;
-            beam.rotation = Quaternion.FromToRotation(Vector3.down,search.forward);
+            Focus = roaming ? keeper.Position+keeper.Forward : face;
         }
 
         bool Clear(Vector3 sample) => !Physics.Linecast(keeper.Position+Vector3.up*1.48f,
             sample,obstacles,QueryTriggerInteraction.Ignore);
 
+        // The glass is the centre of the pool. Sample the same radius as the
+        // point light, with solid furniture between the flame and Theo as cover.
         bool InLight(Vector3 sample)
         {
-            var light = room.search;
-            var eye = light.transform;
-            var ray = sample-eye.position;
-            if (ray.sqrMagnitude>light.range*light.range) return false;
-            if (Vector3.Dot(Floor(sample)-keeper.Position,keeper.Forward)<-.08f) return false;
-            // The hand leads the torso by a metre. Keep the near field continuous.
-            Vector3 near = Floor(sample)-keeper.Position;
-            if (near.sqrMagnitude<2.25f && Vector3.Dot(near.normalized,keeper.Forward)>.29f)
-                return Clear(sample);
-            float edge = Mathf.Cos(.5f*light.spotAngle*Mathf.Deg2Rad);
-            return Vector3.Dot(ray.normalized,eye.forward)>edge &&
-                !Physics.Linecast(eye.position,sample,obstacles,QueryTriggerInteraction.Ignore);
-        }
-
-        // Shorten the dust volume as the cone sweeps over a desk or shelf.
-        // Changing its length must keep the top fixed to the lamp.
-        void ClipDust()
-        {
-            Transform eye = room.search.transform;
-            float length = beamSize.y;
-            if (Physics.Raycast(eye.position,eye.forward,out var hit,length,obstacles,QueryTriggerInteraction.Ignore)
-                && hit.point.y>.18f)
-                length = Mathf.Min(length,hit.distance+.19f);
-            room.beam.transform.position = eye.position+eye.forward*(length*.5f);
-            room.beam.transform.localScale = beamSize*(length/beamSize.y);
+            Vector3 source = keeper.flame.position;
+            float radius = keeper.glow.range;
+            return (sample-source).sqrMagnitude < radius*radius &&
+                !Physics.Linecast(source,sample,obstacles,QueryTriggerInteraction.Ignore);
         }
 
         void Illuminate()
         {
             float danger = Mathf.Max(Exposure,State==Behaviour.Suspicious ? .26f : 0);
-            var warning = new Color(1,.235f,.062f);
-            room.search.color = Color.Lerp(new Color(1,.81f,.52f),warning,danger);
-            room.search.intensity = 6.4f+4.8f*danger;
-            keeper.glow.color = Color.Lerp(new Color(1,.52f,.16f),warning,danger);
-            haze.SetColor(Tint,Color.Lerp(new Color(1,.71f,.35f),warning,danger));
-            room.beam.SetPropertyBlock(haze);
+            keeper.glow.color = Color.Lerp(new Color(1,.54f,.19f),new Color(1,.20f,.058f),danger);
         }
 
         void Toss(Vector3 pos)
@@ -359,26 +325,25 @@ namespace Apeirophobia.RollCall
 
         public bool Tick(Vector3 pos,float crouch,float dt,bool committed,bool vault,Keyboard keys)
         {
-            if (room.Stage==LibraryThreshold.Chapter.Read)
+            if (room.Stage==LibraryThreshold.Chapter.Read && !Rules.Active)
             {
                 if (enabled)
                 {
                     Reset();
                     keeper.gameObject.SetActive(false);
                 }
-                room.search.intensity=0;
-                room.beam.enabled=false;
                 return false;
             }
+            if (Rules.Active && !keeper.InGallery) Reset();
             enabled = true;
             keeper.foley.Tick(pos,dt,State==Behaviour.Patrolling || State==Behaviour.Tending);
-            room.beam.enabled = true;
+            if (Rules.Active) Rules.Tick(dt);
             if (vault && !vaulting) Hear(pos,4,2);
             vaulting = vault;
             AdvanceMarble(dt);
             if (!thrown && cooldown<7.55f && marble.gameObject.activeSelf)
                 marble.gameObject.SetActive(false);
-            CanToss = State!=Behaviour.Chasing && State!=Behaviour.Seizing &&
+            CanToss = !Rules.Active && State!=Behaviour.Chasing && State!=Behaviour.Seizing &&
                 State!=Behaviour.Bracing && State!=Behaviour.Winded && !committed && cooldown<=0 && Mathf.Abs(pos.z-room.lamp.position.z)<3.4f;
             if (CanToss && keys!=null && keys.fKey.wasPressedThisFrame && !keys.eKey.wasPressedThisFrame)
             {
@@ -386,20 +351,23 @@ namespace Apeirophobia.RollCall
                 CanToss = false;
             }
             Sweep(dt);
-            ClipDust();
             bool low = crouch>.52f;
             Vector3 sample = pos+Vector3.up*(low ? .54f : .82f);
             float distance = Vector3.Distance(Floor(pos),keeper.Position);
             bool reachable = !committed && distance<.94f && Clear(sample);
             bool seenBefore = Visible;
-            Visible = !committed && (InLight(sample) || (distance<.69f && reachable));
+            // When his hands are full, a low silhouette in the outer spill can
+            // slip past. Standing up or brushing his sleeve still gives Theo away.
+            bool distracted = Rules.Active && Rules.Occupied && low && State==Behaviour.Patrolling;
+            bool noticed = !distracted || (sample-keeper.flame.position).sqrMagnitude<.78f;
+            Visible = !committed && ((noticed && InLight(sample)) || (distance<.69f && reachable));
             // A stationary Theo beyond the cart must not trigger endless bursts.
             unreachable = Visible && Vector3.Distance(keeper.Reachable(Floor(pos)),Floor(pos))>.94f ?
                 unreachable+dt : 0;
             if (unreachable>1.65f && State!=Behaviour.Winded)
             {
                 priority = pause = 0;
-                outward = keeper.Position.z < room.lamp.position.z;
+                outward = keeper.Position.z < Origin.z;
                 Change(State==Behaviour.Chasing ? Behaviour.Winded : Behaviour.Returning);
                 unreachable = 0;
             }

@@ -30,11 +30,17 @@ namespace Apeirophobia.RollCall
 
         public Vector3 Position => transform.position;
         public Vector3 Forward => transform.forward;
-        public Vector3 Route(bool outward) => anchor + (outward ?
+        public bool InGallery { get; private set; }
+
+        public Vector3 Route(bool outward) => InGallery ?
+            anchor + Vector3.forward*(outward ? 2.03f : -.84f) : anchor + (outward ?
             new Vector3(-.48f,0,2.64f) : new Vector3(.51f,0,-.98f));
 
         public Vector3 Reachable(Vector3 point)
         {
+            if (InGallery)
+                return new Vector3(Mathf.Clamp(point.x,-.12f,.14f),0,
+                    Mathf.Clamp(point.z,anchor.z-3.6f,anchor.z+2.14f));
             float z = Mathf.Clamp(point.z-anchor.z,-1.01f,2.74f);
             float widen = Mathf.InverseLerp(1.58f,2.48f,z);
             float start = Mathf.InverseLerp(-.25f,-1,z);
@@ -43,11 +49,12 @@ namespace Apeirophobia.RollCall
             return anchor + new Vector3(x,0,z);
         }
 
-        public void ResetRoute(Vector3 origin)
+        public void ResetRoute(Vector3 origin,bool gallery=false)
         {
+            InGallery = gallery;
             anchor = origin;
             gameObject.SetActive(true);
-            transform.SetPositionAndRotation(Route(false),Quaternion.identity);
+            transform.SetPositionAndRotation(Route(gallery),gallery ? Quaternion.Euler(0,180,0) : Quaternion.identity);
             speed = stride = clock = fade = 0;
             momentum = Vector3.zero;
             look = shuffle = plant = turnRate = 0;
@@ -89,8 +96,8 @@ namespace Apeirophobia.RollCall
         public void Move(Vector3 goal,Vector3 face,float pace,float dt,Motion pose)
         {
             var bend = anchor+new Vector3(.74f,0,1.65f);
-            if ((Position.z < bend.z-.08f && goal.z>bend.z+.08f) ||
-                (Position.z > bend.z+.08f && goal.z<bend.z-.08f))
+            if (!InGallery && ((Position.z < bend.z-.08f && goal.z>bend.z+.08f) ||
+                (Position.z > bend.z+.08f && goal.z<bend.z-.08f)))
                 goal = bend;
 
             var delta = goal-Position;

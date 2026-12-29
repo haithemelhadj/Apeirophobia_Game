@@ -24,6 +24,7 @@ namespace Apeirophobia.RollCall
 
         TheoGait gait;
         ReadingRoom room;
+        KeeperRules rules;
         Vector3 leftHome, rightHome, gateHome, carriageHome;
         Quaternion across;
         Renderer nearDoor;
@@ -36,10 +37,12 @@ namespace Apeirophobia.RollCall
         static readonly float[] DelayPattern = { .244f, .19f, .26f, .16f, .212f, .285f, .18f };
         bool extraStep, following, moved, shifted;
 
-        public void Initialize(TheoGait pose, ReadingRoom reading)
+        public void Initialize(TheoGait pose, ReadingRoom reading,KeeperRules gallery)
         {
             gait = pose;
             room = reading;
+            rules = gallery;
+            rules.Initialize();
             leftHome = leftDoor.position;
             rightHome = rightDoor.position;
             gateHome = gate.position;
@@ -158,6 +161,11 @@ namespace Apeirophobia.RollCall
             }
             if (!inLoop) return;
 
+            if (rules.Active && !rules.Released)
+            {
+                lookTime = 0;
+                return;
+            }
             if (look) lookTime = 1.25f;
             bool listening = extraStep && !walking;
             if (listening && lookTime > 0)
@@ -215,6 +223,7 @@ namespace Apeirophobia.RollCall
                 Stage = Passage.Returned;
                 SetGate(0);
                 invertedRoom.SetActive(true);
+                rules.ResetBay(true);
                 extinguished = pools.Length / 2;
                 following = extraStep = moved = false;
                 footfalls.Stop();
@@ -235,6 +244,8 @@ namespace Apeirophobia.RollCall
                 if (foldAge > .73f && foldAge < 3.48f) Thought = "We passed this one.";
             }
             Trail(pos, motor, dt, look);
+            if (rules.Active && pos.z>gateHome.z+1.5f && Stage==Passage.Released)
+                rules.Retire();
             Listen = Mathf.MoveTowards(Listen, lookTime > 0 ? 1 : lampPulse * .61f, dt * 3.3f);
             if (Stage == Passage.Released)
             {
@@ -260,6 +271,7 @@ namespace Apeirophobia.RollCall
             }
             for (int i=0; i<pools.Length; i++)
             {
+                if (rules.Active && pools[i]==rules.lamp) continue;
                 float target = i < extinguished ? 0 : brightness[i] * (1-.82f*lampPulse);
                 pools[i].intensity = Mathf.MoveTowards(pools[i].intensity,target,dt*6);
                 bulbs[i].enabled = i >= extinguished && lampPulse < .72f;

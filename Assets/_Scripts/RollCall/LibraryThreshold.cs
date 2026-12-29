@@ -13,12 +13,12 @@ namespace Apeirophobia.RollCall
         public Transform desk, shelf, table, end;
         public Transform book, lamp, emptyChair, leaf;
         public GameObject spread;
-        public Light search, readingLamp, threadLight;
-        public Renderer beam;
+        public Light readingLamp, threadLight;
         public Renderer[] foreground;
         public AudioClip catchSound;
         public AudioSource marble;
         public LanternKeeper keeper;
+        public KeeperRules rules;
         public Librarian Watchman { get; private set; }
         public enum Chapter { OnShelf, Carrying, Open, Answered, Read }
         public Chapter Stage { get; private set; }
@@ -72,13 +72,14 @@ namespace Apeirophobia.RollCall
             reaching = Interaction.None;
             Prompt = null;
             until = 0;
+            rules.ResetBay(false);
             Watchman.Reset();
             book.SetPositionAndRotation(bookHome, closed);
             book.gameObject.SetActive(true);
             spread.SetActive(false);
             readingRoom.ResetRoom();
             routes.ResetPuzzle();
-            threadLight.enabled = beam.enabled = true;
+            threadLight.enabled = true;
             sounds.Stop();
         }
 
@@ -141,6 +142,7 @@ namespace Apeirophobia.RollCall
                 Say("He always heard us on the bare boards.");
             }
             if (!Watchman.Tick(pos,crouch,dt,hands.Busy,hands.Vaulting,keys)) return false;
+            if (rules.Active) rules.RetryBay();
             sounds.PlayOneShot(catchSound,.44f);
             Watchman.Reset();
             Returning = true;
