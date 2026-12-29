@@ -19,6 +19,7 @@ namespace Apeirophobia.RollCall
         public DrownedPump pumps;
         public EmptyLift lift;
         public ListeningWall wall;
+        public ClockworkLanding landing;
         public enum Beat { Archive, Approach, Holding, Passed, Flight, Hall }
         public Beat Stage { get; private set; }
         public string Prompt { get; private set; }
@@ -26,8 +27,8 @@ namespace Apeirophobia.RollCall
         public string Thought => timeLeft>0 ? words : null;
         public float Tension { get; private set; }
         public float CloseUp { get; private set; }
-        public bool Complete => Stage==Beat.Hall && hall.Complete && wall.Stage==ListeningWall.Beat.Safe;
-        public float Darkness => Stage==Beat.Hall ? Mathf.Max(hall.Darkness,Mathf.Max(boiler.Darkness,Mathf.Max(pumps.Darkness,Mathf.Max(lift.Darkness,wall.Darkness)))) : Mathf.Max(0,1-Mathf.Abs(fade-.45f)/.45f);
+        public bool Complete => Stage==Beat.Hall && hall.Complete && landing.Stage==ClockworkLanding.Beat.Safe;
+        public float Darkness => Stage==Beat.Hall ? Mathf.Max(hall.Darkness,Mathf.Max(boiler.Darkness,Mathf.Max(pumps.Darkness,Mathf.Max(lift.Darkness,Mathf.Max(wall.Darkness,landing.Darkness))))) : Mathf.Max(0,1-Mathf.Abs(fade-.45f)/.45f);
         public bool AtDoor => Stage==Beat.Holding || Stage==Beat.Passed;
         float Door => stop.transform.position.z;
         float Arch => archiveStop.transform.position.z;
@@ -53,6 +54,7 @@ namespace Apeirophobia.RollCall
             pumps.Initialize(this,movement,pose,contact);
             lift.Initialize(this,movement,pose,contact);
             wall.Initialize(this,movement,contact);
+            landing.Initialize(this,movement,contact);
         }
 
         public void View(bool side)
@@ -87,6 +89,7 @@ namespace Apeirophobia.RollCall
             pumps.ResetRoom();
             lift.Restore();
             wall.Restore();
+            landing.Restore();
         }
 
         void RestoreLights()
@@ -314,6 +317,13 @@ namespace Apeirophobia.RollCall
                         {
                             if(lift.Stage==EmptyLift.Beat.Safe)
                             {
+                                if(wall.Stage==ListeningWall.Beat.Safe)
+                                {
+                                    bool crossing=landing.Tick(pos,keys,standing,dt,warp);
+                                    Prompt=landing.Prompt;
+                                    Point=landing.Point;
+                                    return crossing;
+                                }
                                 bool climbingWall=wall.Tick(pos,keys,standing,dt,warp);
                                 Prompt=wall.Prompt;
                                 Point=wall.Point;

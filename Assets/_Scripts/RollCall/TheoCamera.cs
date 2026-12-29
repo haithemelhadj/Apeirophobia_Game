@@ -19,6 +19,7 @@ namespace Apeirophobia.RollCall
         float lead, depth;
         Camera view;
         EmptyLift lift;
+        ClockworkLanding tower;
         float yaw, targetYaw, pitch, targetPitch, run, arm, returnSpeed;
         Vector3 followOffset;
         public float Yaw => SideView ? -90f : yaw;
@@ -27,7 +28,10 @@ namespace Apeirophobia.RollCall
         {
             view = camera;
             if (TryGetComponent<RollCall>(out var chapter) && chapter.promise)
+            {
                 lift=chapter.promise.lift;
+                tower=chapter.promise.landing;
+            }
         }
 
         public void ResetView()
@@ -73,6 +77,21 @@ namespace Apeirophobia.RollCall
             run = Mathf.Lerp(run, motor.RunAmount, 1f - Mathf.Exp(-4.8f * dt));
             if (SideView)
             {
+                if(tower && tower.gameObject.activeInHierarchy)
+                {
+                    // Keep the dial and the route in frame on stairs. Ease in to
+                    // see the footsteps reaching the threshold while bracing.
+                    var origin=tower.transform.position;
+                    float zoom=tower.CloseUp;
+                    float height=transform.position.y-origin.y;
+                    Vector3 center=origin+new Vector3(-.7f,5.14f+.374f*height,0);
+                    center=Vector3.Lerp(center,new Vector3(0,transform.position.y+1.16f,transform.position.z*.62f+origin.z*.38f),zoom);
+                    var aimClock=Quaternion.Euler(7.7f+zoom*10,-90,0);
+                    view.fieldOfView=44;
+                    float boom=Mathf.Lerp(15.57f,8.18f,zoom)*Mathf.Max(1,1.58f/view.aspect);
+                    view.transform.SetPositionAndRotation(center-aimClock*Vector3.forward*boom,aimClock);
+                    return;
+                }
                 // All smoothing is relative to Theo. Crossing a room boundary never pans backwards.
                 float travel = motor.Velocity.z;
                 float target = Mathf.Abs(travel) < 0.08f ? Mathf.Lerp(.58f, -1.12f, listen) :
