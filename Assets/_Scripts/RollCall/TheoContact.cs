@@ -226,6 +226,17 @@ namespace Apeirophobia.RollCall
             }
         }
 
+        // The climb clip supplies the weight transfer. Match the handholds on the fixed ladder.
+        public void SampleLadder(Vector3 basePoint,float phase)
+        {
+            float weight=Ease(phase,0,.14f)*(1-Ease(phase,.74f,1));
+            gait.SampleAction(climb,Mathf.Lerp(.09f,.66f,phase)*climb.length,weight);
+            float rung=Mathf.Clamp((transform.position.y+.67f-basePoint.y-.112f)/.214f,1,5);
+            Vector3 bar=basePoint+Vector3.up*(.112f+Mathf.Floor(rung)*.214f);
+            Pin(left,bar-Vector3.right*.126f,weight);
+            Pin(right,bar+Vector3.right*.126f+(rung<5?Vector3.up*.214f:Vector3.zero),weight);
+        }
+
         public void ReleaseDoor() => gait.SampleAction(push,0,0);
 
         public void StartBed(Vector3 target, bool answer) => StartReach(target, signal.TouchBed, answer);

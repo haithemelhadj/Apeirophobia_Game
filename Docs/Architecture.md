@@ -97,7 +97,15 @@ The service doors open once the escape at the dining tables is complete. `Banked
 
 A second instance of the Lantern Keeper rig walks the rear service aisle. The three heat shields break his sight line when Theo crouches. Between them, a vent cycle briefly conceals movement and masks the footfalls from `TheoFoley.Planted`. An unmasked step directs an investigation to its source. Sustained exposure or loud running sends Theo back to the first shield. No recording or microphone input is involved.
 
-`ArtSource/BankedFire` holds the Blender source, the Blender 5 export script and the generator for two original ambient loops. The unit-scale model uses the same painted metal and enamel shader as the serving hatch. The firebox uses its own UV finish code so its flicker stays independent of the lamps. The current playable section ends at the door to the pumps.
+`ArtSource/BankedFire` holds the Blender source, the Blender 5 export script and the generator for two original ambient loops. The unit-scale model uses the same painted metal and enamel shader as the serving hatch. The firebox uses its own UV finish code so its flicker stays independent of the lamps. The service doors open into the flooded intake.
+
+### The Drowned Pump Room
+
+After the last boiler plate, `PromisePassage` passes control to `DrownedPump`. The inlet wheel drains the pool. The paper bird drifts to the pinned float and returns when Theo releases it. Back at the wheel, filling the pool raises the float and the gate together. The ladder leads to a timed steam crossing and the current end of the chapter.
+
+The Keeper patrols the raised walkway using the elevated route in `LanternKeeper.ResetRoute`. In the shallows, `TheoFoley` foot contacts drive splashes and ripples. The pump's loud interval masks steps. Otherwise, walking and running draw the Keeper to the splash while crouched steps stay quiet. A catch returns Theo to the bank or the released float, preserving his progress.
+
+`ArtSource/DrownedPump` contains the editable Blender file, export script and sound generator. `PumpWater` uses procedural window reflections and receives wake positions from Theo and the paper bird.
 
 ### Theo’s movement sounds
 
