@@ -306,7 +306,11 @@ namespace Apeirophobia.RollCall
                 }
             }
             if (contact && contact.enabled) contact.UpdateVisibility(view, Time.deltaTime);
-            if (Answered) library.routes.ShowPath(view.transform,transform.position,Time.deltaTime);
+            if (Answered)
+            {
+                library.routes.ShowPath(view.transform,transform.position,Time.deltaTime);
+                library.keeper.Reveal(transform.position,Time.deltaTime);
+            }
         }
 
         void OnDestroy()

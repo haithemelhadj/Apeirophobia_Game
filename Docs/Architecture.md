@@ -21,11 +21,15 @@ Open `Assets/_Scenes/Gameplay/RollCall.unity` directly. Its authored roots separ
 
 `FoldedLetter` caches the front and backlit artwork. During inspection, L toggles the lantern reveal on the trunk letter and Tab toggles clear text without moving the camera. Both styles respect the reveal. The library card and seating plan share the school stationery. The last slip uses a short handwritten insert while Theo keeps moving.
 
-### The librarian
+### The Lantern Keeper
 
-`LibraryThreshold` owns one `Librarian` for the reading room. It listens to `TheoFoley.Planted` while roll call is complete and the book remains unread. The gait and runner surface affect hearing independently of audio volume. The sound of climbing the returns bin and the first impact of a thrown marble also attract attention. The lamp pauses, investigates the last sound, searches around that point, then returns to its interrupted patrol. A direct sighting takes priority over a distraction.
+`LibraryThreshold` owns one `Librarian` for the reading room. It listens to `TheoFoley.Planted` while roll call is complete and the book remains unread. The gait and runner surface affect hearing independently of audio volume. The sound of climbing the returns bin and the first impact of a thrown marble also attract attention. The Keeper pauses, walks toward the last sound, searches there and returns to his interrupted route. A direct sighting takes priority over a distraction.
 
-Detection tests the spotlight angle and range, then casts a line to Theo’s torso against solid geometry. The camera can fade the shelf without changing its collision. The dust volume shortens at obstacles. Exposure builds more slowly when crouched. Breaking sight reduces exposure. A catch resets the patrol and marble while the seating plan and book stay with Theo. Reading the right page turns the search off.
+The spot follows the animated flame. Detection tests the cone and line of sight to Theo’s torso. A close-range check covers the gap between the lantern and the Keeper’s chest. Sustained exposure starts pursuit. After losing sight, he investigates the last visible position. The grab checks distance and cover again after its windup. The camera can fade the shelf without changing its collision. The dust volume shortens at obstacles. Exposure builds more slowly when crouched. Breaking sight reduces exposure. A catch resets the patrol and marble while the seating plan and book stay with Theo. Reading the right page retires the Keeper.
+
+`LanternKeeper` follows the reading aisle between the returns cart and the end of the sorting desk. Its corridor limits and turning point are relative to the aisle centre. Recheck them when moving furniture. The animation mixer samples the walk and chase clips by distance and fires spatial footsteps on half strides. The Keeper shader uses a screen-space cutaway where he stands between the camera and Theo.
+
+`ArtSource/LanternKeeper` contains the packed Blender scene and the Blender 5 generator. Run the generator in a clean Blender session in a staging directory. The 30 fps FBX timeline contains Listen (0–90), Rounds (91–139), Pursue (140–170), Inspect (171–249) and Seize (250–278). Keep the Generic avatar and clip ranges when reimporting. Verify the material remaps for the LK_ slots, especially Wick. The grain map carries colour, the normal map adds surface detail, and the mask stores metal wear in red and smoothness in alpha.
 
 ### Library interactions
 

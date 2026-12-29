@@ -18,6 +18,7 @@ namespace Apeirophobia.RollCall
         public Renderer[] foreground;
         public AudioClip catchSound;
         public AudioSource marble;
+        public LanternKeeper keeper;
         public Librarian Watchman { get; private set; }
         public enum Chapter { OnShelf, Carrying, Open, Answered, Read }
         public Chapter Stage { get; private set; }
@@ -126,7 +127,7 @@ namespace Apeirophobia.RollCall
             {
                 if (Time.time-caughtAt < .86f) return false;
                 Returning = false;
-                Say("I have to get out of the light.");
+                Say("Break the light. Hide before he reaches me.");
             }
             readingRoom.Tick(pos, dt);
             if (Stage == Chapter.Read && readingRoom.PageTurned && !otherPage)
@@ -137,7 +138,7 @@ namespace Apeirophobia.RollCall
             if (!warned && pos.z > lamp.position.z-3.22f)
             {
                 warned = true;
-                Say("It used to follow our footsteps.");
+                Say("He always heard us on the bare boards.");
             }
             if (!Watchman.Tick(pos,crouch,dt,hands.Busy,hands.Vaulting,keys)) return false;
             sounds.PlayOneShot(catchSound,.44f);
