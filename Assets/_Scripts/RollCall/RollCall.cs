@@ -193,7 +193,7 @@ namespace Apeirophobia.RollCall
             if (Answered)
             {
                 room.Daybreak(signal.Daylight);
-                if (library.Watch(transform.position, movement.CrouchAmount, movement.RunAmount, dt, acting))
+                if (library.Watch(transform.position, movement.CrouchAmount, dt, contact, keys))
                 {
                     movement.ResetPose();
                     MoveOrigin(new Vector3(0,.02f,library.shelf.position.z+.57f));
@@ -379,6 +379,8 @@ namespace Apeirophobia.RollCall
                 string instruction = beyond ? balance.Prompt ?? copyRoom.Prompt ?? library.routes.Prompt ?? stacks.Prompt
                     : inStacks ? library.routes.Prompt ?? library.Prompt
                     : contact.Prompt ?? signal.Prompt ?? (seeking ? keepsakes.Prompt : null) ?? rounds.Prompt ?? signal.Hint();
+                if (inStacks && library.routes.Prompt != null && library.Watchman.CanToss)
+                    instruction += "       F    Toss a marble";
                 Vector3? point = beyond ? balance.PromptPoint ?? library.routes.PromptPoint :
                     inStacks ? library.routes.PromptPoint ?? library.PromptPoint :
                     contact.Prompt != null ? contact.PromptPoint :

@@ -8,6 +8,7 @@ namespace Apeirophobia.RollCall
         public BoxCollider[] bins;
         public Transform[] bridges;
         public Renderer[] nearShelves;
+        public Renderer coverShelf;
         public GameObject clasp, scrap;
         public Light clueLight;
         public AudioSource mechanism;
@@ -40,7 +41,7 @@ namespace Apeirophobia.RollCall
                 if (fades[i] == 0 && Mathf.Abs(pos.z - obstacle.transform.position.z) > 5) continue;
                 Bounds bounds = obstacle.bounds;
                 bounds.Expand(new Vector3(.04f,.24f,.6f));
-                bool crossing = Mathf.Abs(pos.z - obstacle.transform.position.z) < .73f &&
+                bool crossing = obstacle != coverShelf && Mathf.Abs(pos.z - obstacle.transform.position.z) < .73f &&
                     Mathf.Abs(pos.x - obstacle.transform.position.x) < .72f;
                 bool blocked = !crossing && bounds.IntersectRay(ray,out float at) &&
                                at < toPlayer.magnitude - .13f;
@@ -57,7 +58,8 @@ namespace Apeirophobia.RollCall
             if (obstacles == null)
             {
                 cutaway = new MaterialPropertyBlock();
-                obstacles = new Renderer[bins.Length * 2];
+                obstacles = new Renderer[bins.Length * 2 + 1];
+                obstacles[obstacles.Length-1] = coverShelf;
                 fades = new float[obstacles.Length];
                 for (int i=0;i<bins.Length;i++)
                 {

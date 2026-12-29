@@ -15,11 +15,14 @@ namespace Apeirophobia.RollCall
         {
             public readonly AudioClip clip;
             public readonly float time, pitch, level;
-            public Contact(AudioClip clip, float pitch, float level)
+            public readonly bool running, sneaking;
+            public Contact(AudioClip clip, float pitch, float level, bool running, bool sneaking)
             {
                 this.clip = clip;
                 this.pitch = pitch;
                 this.level = level;
+                this.running = running;
+                this.sneaking = sneaking;
                 time = Time.time;
             }
         }
@@ -99,7 +102,7 @@ namespace Apeirophobia.RollCall
             second = !second;
             voice.pitch = .965f + .07f * (float)random.NextDouble();
             voice.PlayOneShot(previous,volume);
-            Planted?.Invoke(new Contact(previous, voice.pitch, volume));
+            Planted?.Invoke(new Contact(previous, voice.pitch, volume, fast, low));
         }
     }
 }

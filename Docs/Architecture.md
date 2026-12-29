@@ -21,6 +21,12 @@ Open `Assets/_Scenes/Gameplay/RollCall.unity` directly. Its authored roots separ
 
 `FoldedLetter` caches the front and backlit artwork. During inspection, L toggles the lantern reveal on the trunk letter and Tab toggles clear text without moving the camera. Both styles respect the reveal. The library card and seating plan share the school stationery. The last slip uses a short handwritten insert while Theo keeps moving.
 
+### The librarian
+
+`LibraryThreshold` owns one `Librarian` for the reading room. It listens to `TheoFoley.Planted` while roll call is complete and the book remains unread. The gait and runner surface affect hearing independently of audio volume. The sound of climbing the returns bin and the first impact of a thrown marble also attract attention. The lamp pauses, investigates the last sound, searches around that point, then returns to its interrupted patrol. A direct sighting takes priority over a distraction.
+
+Detection tests the spotlight angle and range, then casts a line to Theo’s torso against solid geometry. The camera can fade the shelf without changing its collision. The dust volume shortens at obstacles. Exposure builds more slowly when crouched. Breaking sight reduces exposure. A catch resets the patrol and marble while the seating plan and book stay with Theo. Reading the right page turns the search off.
+
 ### Library interactions
 
 `LibraryThreshold` owns the book and gates the progression from the shelf to the table, chair 023 and the right page. `ReadingRoom` uses the original 1.33-second interval for its pair of knocks. `TheoContact.StartReach` invokes a callback at hand contact and can step Theo out of a recess before returning control. The reading sequence pauses outside the table area until Theo returns. The borrowing card is optional.

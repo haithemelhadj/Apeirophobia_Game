@@ -33,6 +33,7 @@ namespace Apeirophobia.RollCall
             }
         }
         public bool Busy => action != Action.None;
+        public bool Vaulting => bin != null;
         public string Prompt { get; private set; }
         public Vector3? PromptPoint { get; private set; }
 

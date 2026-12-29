@@ -17,6 +17,8 @@ namespace Apeirophobia.RollCall
         public Renderer beam;
         public Renderer[] foreground;
         public AudioClip catchSound;
+        public AudioSource marble;
+        public Librarian Watchman { get; private set; }
         public enum Chapter { OnShelf, Carrying, Open, Answered, Read }
         public Chapter Stage { get; private set; }
         public bool Reading { get; private set; }
@@ -24,7 +26,7 @@ namespace Apeirophobia.RollCall
         public string Prompt { get; private set; }
         public Vector3? PromptPoint { get; private set; }
         public string Memory => Time.time < until ? memory : null;
-        public float Exposure { get; private set; }
+        public float Exposure => Watchman.Exposure;
         public float Darkness => Returning ? Mathf.Clamp01(1.6f - (Time.time-caughtAt)*1.9f) : 0;
 
         enum Interaction { None, Card, Collect, Place, Reply, Page, Strip, Lock }
@@ -37,9 +39,7 @@ namespace Apeirophobia.RollCall
         AudioClip rustle;
         bool noticed, checkedCard, warned, otherPage;
         string memory;
-        float until, caughtAt, movedAt, phase, attention;
-        MaterialPropertyBlock haze;
-        static readonly int Tint = Shader.PropertyToID("_Tint");
+        float until, caughtAt, movedAt;
 
         public void Initialize(Font lettering, Font print, PaperSignal signal, TheoGait gait, Animator model)
         {
@@ -47,9 +47,9 @@ namespace Apeirophobia.RollCall
             sounds = gameObject.AddComponent<AudioSource>();
             sounds.playOnAwake = false;
             rustle = signal.rustle;
-            haze = new MaterialPropertyBlock();
             readingRoom.Initialize(this, signal, gait);
             hand = model.GetBoneTransform(HumanBodyBones.RightHand);
+            Watchman = new Librarian(this,gait,hand);
             chest = model.GetBoneTransform(HumanBodyBones.Chest);
             bookHome = book.position;
             closed = book.rotation;
@@ -70,7 +70,8 @@ namespace Apeirophobia.RollCall
             Stage = Chapter.OnShelf;
             reaching = Interaction.None;
             Prompt = null;
-            until = Exposure = phase = attention = 0;
+            until = 0;
+            Watchman.Reset();
             book.SetPositionAndRotation(bookHome, closed);
             book.gameObject.SetActive(true);
             spread.SetActive(false);
@@ -119,14 +120,13 @@ namespace Apeirophobia.RollCall
             return true;
         }
 
-        // A crouched child slips below the sweep. A player can also wait for it to pass.
-        public bool Watch(Vector3 pos, float crouch, float running, float dt, bool committed)
+        public bool Watch(Vector3 pos, float crouch, float dt, TheoContact hands, Keyboard keys)
         {
             if (Returning)
             {
                 if (Time.time-caughtAt < .86f) return false;
                 Returning = false;
-                Say("Under the light. Stay low.");
+                Say("I have to get out of the light.");
             }
             readingRoom.Tick(pos, dt);
             if (Stage == Chapter.Read && readingRoom.PageTurned && !otherPage)
@@ -134,33 +134,14 @@ namespace Apeirophobia.RollCall
                 otherPage = true;
                 Say("“Present.”", 2.3f);
             }
-            // Noise pulls the pool of light off its regular arc. Ducking breaks its attention.
-            float proximity = Mathf.Abs(pos.z - lamp.position.z);
-            bool noisy = running > .42f && proximity < 3.2f && crouch < .52f;
-            attention = Mathf.MoveTowards(attention, noisy ? 1 : 0, dt * (noisy ? 2.4f : .74f));
-            phase += dt * (1 - .65f * attention);
-            float x = Mathf.Sin(phase * .76f) * 3.1f;
-            var spot = lamp.position + new Vector3(x,-lamp.position.y,.51f*Mathf.Cos(phase*.76f));
-            spot.x = Mathf.Lerp(spot.x, pos.x, .86f * attention);
-            spot.z = Mathf.Lerp(spot.z, pos.z, .63f * attention);
-            lamp.rotation = Quaternion.FromToRotation(Vector3.down, spot-lamp.position);
-            beam.enabled = Stage != Chapter.Read;
-            float z = pos.z - lamp.position.z;
-            if (!warned && z > -2.5f)
+            if (!warned && pos.z > lamp.position.z-3.22f)
             {
                 warned = true;
                 Say("It used to follow our footsteps.");
             }
-            bool seen = Stage != Chapter.Read && !committed && crouch < .52f &&
-                Vector2.Distance(new Vector2(pos.x,pos.z),new Vector2(spot.x,spot.z)) < 1.11f + .52f * attention;
-            Exposure = Mathf.MoveTowards(Exposure, seen ? 1 : 0, dt*(seen ? 1.55f : 1.9f));
-            search.color = Color.Lerp(new Color(1,.81f,.52f),new Color(1,.12f,.045f),Exposure);
-            haze.SetColor(Tint, Color.Lerp(new Color(1,.71f,.35f),new Color(1,.19f,.065f),Exposure));
-            beam.SetPropertyBlock(haze);
-            search.intensity = Stage == Chapter.Read ? 0 : 19 + 13 * Exposure;
-            if (Exposure < 1) return false;
+            if (!Watchman.Tick(pos,crouch,dt,hands.Busy,hands.Vaulting,keys)) return false;
             sounds.PlayOneShot(catchSound,.44f);
-            Exposure = 0;
+            Watchman.Reset();
             Returning = true;
             caughtAt = Time.time;
             return true;
@@ -182,7 +163,11 @@ namespace Apeirophobia.RollCall
                 FinishReach();
                 return true;
             }
-            if (!available || hands.Busy || Returning) return false;
+            if (!available || hands.Busy || Returning)
+            {
+                if (Watchman.CanToss) Prompt = "F    Toss a marble";
+                return false;
+            }
             bool Near(Transform point) => Mathf.Abs(pos.z-point.position.z)<1.06f &&
                 pos.x-point.position.x > -.12f && pos.x-point.position.x < 1.93f;
             Interaction action = Interaction.None;
@@ -226,8 +211,10 @@ namespace Apeirophobia.RollCall
                     action = Interaction.Page;
                 }
             }
+            else if (Watchman.CanToss)
+                Prompt = "C    Sneak       F    Toss a marble";
             else if (Mathf.Abs(pos.z-lamp.position.z)<2.38f && Stage!=Chapter.Read)
-                Prompt = "C    Move quietly";
+                Prompt = "C    Sneak";
             else if (!checkedCard && Mathf.Abs(pos.z-desk.position.z)<1.1f) Prompt = "A card under the lamp.";
             if (action == Interaction.None && Prompt == null && Memory == null)
             {
@@ -244,6 +231,8 @@ namespace Apeirophobia.RollCall
                 }
             }
             if (action != Interaction.None) PromptPoint = target.position + Vector3.up*.18f;
+            if (Watchman.CanToss && target!=null && Prompt!=null)
+                Prompt += "       F    Toss a marble";
             if (action==Interaction.None || keys==null || !keys.eKey.wasPressedThisFrame) return false;
             if (action == Interaction.Lock)
             {
@@ -317,6 +306,10 @@ namespace Apeirophobia.RollCall
             if (Reading) slip.Draw(width,height,Stage == Chapter.Read);
             else routes.Draw(slip,width,height);
         }
-        void OnDestroy() => slip?.Dispose();
+        void OnDestroy()
+        {
+            Watchman?.Dispose();
+            slip?.Dispose();
+        }
     }
 }
