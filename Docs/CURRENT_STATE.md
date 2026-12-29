@@ -5,32 +5,32 @@
 | Item | Baseline |
 | --- | --- |
 | Branch | `ReworkedApeirophobia` |
-| Last verified gameplay revision | [23906f4 · The Listening Wall](https://github.com/haithemelhadj/Apeirophobia_Game/commit/23906f4e1bca037accd0fe032a84bea14790cb79) · 2026-12-29 |
+| Last verified gameplay revision | [e3b2752 · The Clockwork Landing](https://github.com/haithemelhadj/Apeirophobia_Game/commit/e3b27525d7f36ee94c2c5f8c63e69a3b2b8dbede) · 2026-12-29 |
 | Editor | Unity 6000.3.24f1 · [version file](../ProjectSettings/ProjectVersion.txt) |
 | Start | Open [RollCall.unity](../Assets/_Scenes/Gameplay/RollCall.unity) directly and press Play. The original menu and build order still select the graduation game. |
-| Playable endpoint | Level 3, C2 · The Listening Wall. Go through the lit door marked 023 with E to reach the replay prompt. |
-| Next approved direction | C3 · The Landing That Waited. The concept is approved. Gameplay is still to be built. |
+| Playable endpoint | C3.1 · The Clockwork Landing. Use E at the top left door for the replay card. |
+| Next approved direction | C3.2 · The Drowned Stair, then C3.3 · The Coat That Waited. Both are concepts. |
 
 ## Where Theo is
 
-Theo answered roll call alone, set a place for 023 and recovered the second folded bird in the Empty Lift. Beyond the lift, he repairs the speaking tubes and uses them to draw the Keeper away. One reply pauses like a person listening. When Theo answers, a knock comes back before he touches the horn. “I came back.” The friend remains unseen.
+Theo found a second paper bird in 023's satchel and heard a reply before his own hand touched the speaking tube. Beyond 023, walking through a door alone winds the clock back. He holds it for the approaching steps. Upstairs he waits through two knocks and a pause. “This time I waited.” His friend remains unseen.
 
-[![The three pipes and the Keeper in Unity Play Mode](References/ListeningWall.png)](References/ListeningWall.png)
+[![The second wait in Unity Play Mode](References/ClockDoor.png)](References/ClockDoor.png)
 
 ## Most recent verification
 
-- **Route.** The final Unity Play Mode run staged the story on the pump catwalk. Simulated keyboard input took Theo through the weight gallery, lift, bridge, satchel, ladder and the entire Listening Wall in one session.
-- **Retries.** Holding the brake too long rewound the lift. Releasing in green allowed a crossing in both directions. The low pipe blocked upright movement. Theo crawled under it, brought the sleeve back and repaired the line. A noisy approach upstairs triggered a catch and returned him downstairs with the sleeve fitted.
-- **Stealth.** Calling the same pipe twice shortened the distraction. Theo still had time to climb, sneak across and turn the valve. Preserve the sightlines to the gauge and the crawl route. Standing still to operate the wheel should be quiet.
-- **Reply.** Tested all three pipes, a wrong answer, replay, the early knock, door 023 and R back to the dormitory. The wall returned to its dormant state with no replies recorded. Compilation passed and Unity reported zero console errors. Play Mode, background running and automatic ticking are off.
-- **Limits.** No standalone rework build or dormitory-to-door run this milestone. The temporary input harness stays outside version control. See the [manual checks](Testing.md#roll-call-playthrough).
+- **Route.** In Unity 6000.3.24f1, a temporary harness staged the story on the Empty Lift’s upper landing. Simulated keyboard input covered the Listening Wall, door 023 and all four tower landings in one Play Mode session.
+- **Retries.** A catch preserved the pipe repair. Repeating a lure shortened the distraction. A wrong echo answer allowed a replay and another answer.
+- **Tower.** An early crossing rewound the clock. Quick releases at both waiting doors let Theo retry in place. A completed wait survived reversing a flight and choosing the wrong door. Holding through the interrupted steps opened the exit. R restored the dormitory and cleared the waits. See [manual checks](Testing.md#roll-call-playthrough).
+- **Presentation.** Checked the side view and the orbit view at the entrance. The lower landing is dark at wide framing. Recheck Theo’s silhouette there during the next lighting pass.
+- **Result.** Compilation passed. The final Unity session reported zero console errors. Play Mode, automatic ticking and background running are off. No standalone rework build or full dormitory-to-tower run this milestone. The harness stays local.
 
 ## Next session
 
-1. Confirm the Unity checkout, branch, local changes and verified gameplay revision. Preserve unrelated work.
-2. Compare [the landing concept](References/Landing-Concept.png) with [the current room](References/ListeningWall.png) and review the [chosen continuation](GAME_DESIGN.md#chosen-continuation). Offer three options for any new design decision and wait for the selection. Include pictures before modeling.
-3. When authorized, inspect [PromisePassage](../Assets/_Scripts/RollCall/PromisePassage.cs), [ListeningWall](../Assets/_Scripts/RollCall/ListeningWall.cs) and [RollCall](../Assets/_Scripts/RollCall/RollCall.cs). The wall's Safe stage currently completes the chapter. Test the new handoff from below the pipes through door 023, including a catch, backtracking and R.
-4. Keep the friend's presence indirect. Leave the final resolution open.
+1. Confirm the Unity checkout, branch, local changes and tested gameplay revision. Preserve unrelated changes.
+2. Review the [Drowned Stair concept](References/DrownedStair-Concept.png), [current tower](References/Clockwork.png) and [chosen sequence](GAME_DESIGN.md#chosen-continuation). Offer three options for new decisions and wait for the user's choice. Include pictures before new modeling decisions.
+3. When authorized, connect the exit in [ClockworkLanding](../Assets/_Scripts/RollCall/ClockworkLanding.cs) through [PromisePassage](../Assets/_Scripts/RollCall/PromisePassage.cs). The tower’s Safe state currently finishes the chapter. Test the handoff from the second wait, including a wrong door, backtracking, orbit view and restart.
+4. Keep the reflection clue legible at gameplay distance. Save the [cloakroom](References/Coat-Concept.png) for C3.3.
 
 ## Keeping these files current
 

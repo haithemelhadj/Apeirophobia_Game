@@ -18,6 +18,8 @@ Beyond the pump room, crouch behind the iron screens and wait for the Keeper to 
 
 At the Listening Wall, follow the hiss. Hold **C** to pass under the low pipe, then **E** to take the missing sleeve and refit it. Use the speaking tubes to distract the Keeper. **Space** takes the stairs. Once the return valve is open, listen to each pipe. Use **E** to replay a knock and **F** to answer.
 
+Beyond 023, follow the wet shoeprints. Hold **F** at a clock tower door to wait or use **E** to go through. At the stair edge use **Space** to ascend and **E** to descend.
+
 **Q** looks back, **N** revisits the trunk letter, **Tab** switches camera and **R** restarts the chapter. While reading, press **L** to lift or lower the trunk letter at the lantern, **Tab** to switch type and **E** to put the paper away. The pencil mark shows the active object. Bed tag 021 tracks the items Theo needs in the current puzzle.
 
 ## Continuing the rework

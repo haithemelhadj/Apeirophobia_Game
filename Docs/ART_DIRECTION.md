@@ -50,7 +50,21 @@ Both images above are approved concepts. The capture below shows C2 in Play Mode
 
 ![Listening Wall with the three horns and the Keeper in Unity](References/ListeningWall.png)
 
-For C3, make the prints readable in the wedge of light beneath the door. Check [current state](CURRENT_STATE.md) for implementation status.
+## The Landing That Waited
+
+| C3.1 · Clockwork concept | Clockwork Landing in Unity Play Mode |
+| --- | --- |
+| ![Clock, stairs and the first door](References/Clockwork-Concept.png) | ![Clock and four doors in Unity](References/Clockwork.png) |
+
+The wide camera shows the dial and stairs. Bring the camera in as Theo braces the door. The flight runs behind Theo, leaving the wet soles visible in the wedge of light. The four dormitory clock sounds return at a lower pitch and quieten during the wait.
+
+![Theo holds the second door as footsteps approach in Unity Play Mode](References/ClockDoor.png)
+
+| C3.2 · Drowned Stair concept | C3.3 · Coat That Waited concept |
+| --- | --- |
+| ![The door reflected in black floodwater](References/DrownedStair-Concept.png) | ![A wet coat in the school cloakroom](References/Coat-Concept.png) |
+
+These last two images are approved for later sections. Retain the cold rain light, amber door and unseen child across the sequence. Check [current state](CURRENT_STATE.md) before extending the scene.
 
 ## Making and reviewing a model
 

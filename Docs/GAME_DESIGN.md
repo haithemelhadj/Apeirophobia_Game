@@ -40,12 +40,15 @@ The usual loop is to notice a clue, test the room, make a route, take a risk and
 | B · The Drowned Pump Room | Drain the basin, follow the bird, release the float and wade back. Crouch or move under pump noise. Refill to raise the gate, climb and pass the steam jet. |
 | C1 · The Empty Lift | Sneak between screens, deliver two weights and release the brake at alignment. Cross the bridge and open the satchel. Theo remembers, “We packed for two.” A knock answers from the other car. |
 | C2 · The Listening Wall | Crawl under the service main, retrieve the sleeve and repair the connection. Draw the Keeper away, climb to open the return valve, then come back and compare the three replies. Answer the one that waits. The knock arrives before Theo touches the horn. |
+| C3.1 · The Clockwork Landing | Wait for the unseen steps at the bottom door. The next trail doubles back. At the second right-hand door, wait through the two knocks and the silence that follows. The top door opens. |
 
 ## Chosen continuation
 
-The user selected the combined sequence **Empty Lift → Listening Wall → Landing That Waited**. The first two sections are playable. Use [current state](CURRENT_STATE.md) to see where the playable chapter ends.
+The Empty Lift and Listening Wall lead into **The Landing That Waited**. The selected sequence is Clockwork Landing → Drowned Stair → Coat That Waited.
 
-- **C3 · The Landing That Waited.** Repeated landings and wet footprints revisit the promise. The proposed solution is to hold a door for unseen footsteps. Build on the earlier fire door by giving the player a reason to choose to wait. The ending and the friend's fate remain open.
+- **C3.1 · The Clockwork Landing** is playable. Leaving alone reverses the clock. A completed wait advances the minute hand by a third of a turn and moves the paper bird. Releasing early lets Theo retry in place. A wrong door preserves a completed wait.
+- **C3.2 · The Drowned Stair** is the next approved concept. Floodwater reflects a lit door where the real landing is dark. The discrepancy suggests a route.
+- **C3.3 · The Coat That Waited** is approved for later. A wet coat, two hooks and a folded bird recall the dormitory. Keep the friend unseen and the ending open.
 
 ## Controls and feedback
 
@@ -54,7 +57,7 @@ The user selected the combined sequence **Empty Lift → Listening Wall → Land
 | WASD, Shift, C | Move in depth and along the route, run, crouch. Keep crouched footsteps quiet. There is no need for a separate crouch-start sound. |
 | E | Reach, take, place or operate. Apply the change when the hand meets the object. |
 | F | Contextual physical action such as pushing, bracing or easing the brake. Tap to toss a marble in the reading room or answer a chosen pipe after testing all three. |
-| Space, Q | Climb at an eligible obstacle, look back. |
+| Space, Q | Climb at an eligible obstacle, look back. At the tower stairs use Space to ascend and E to descend. At a door hold F to wait or press E to enter. |
 | N, L, Tab | Revisit the trunk letter, hold it to the lantern, or switch reading style. Outside a note, Tab switches camera. |
 | R | Restart the chapter. |
 

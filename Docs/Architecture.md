@@ -123,9 +123,17 @@ The satchel on the far car reveals the other bird. The gangway retracts and the 
 
 Refitting the sleeve sends the first pressure pulse to door 023. A knock elsewhere redirects the Keeper. His first inspection lasts up to 22 seconds including travel. Repeated use of one outlet subtracts three seconds per repeat down to 13 seconds. Running on the upper walkway breaks the distraction. A catch there keeps the repaired pipe and returns Theo to the foot of the stairs. The stair traversal switches collision between the gallery and the lower aisle.
 
-The return valve enables the listening puzzle. The three replies follow the tap after 0.14, 0.74 and 1.33 seconds. The last interval matches the reading room. A bit mask tracks tested horns regardless of order. After all three, E repeats a test and F commits an answer. A wrong answer preserves the mask. The true reply fires at the start of the reach, before hand contact. Returning to the lit door and interacting ends this playable section.
+The return valve enables the listening puzzle. The three replies follow the tap after 0.14, 0.74 and 1.33 seconds. The last interval matches the reading room. A bit mask tracks tested horns regardless of order. After all three, E repeats a test and F commits an answer. A wrong answer preserves the mask. The true reply fires at the start of the reach, before hand contact. The lit door at 023 hands off to the clock tower after Theo finishes the reach.
 
 [ListeningWall.blend](../ArtSource/ListeningWall/ListeningWall.blend) and [listening_wall.py](../ArtSource/ListeningWall/listening_wall.py) contain the editable scene and mesh exporter. [pipe_ring.py](../ArtSource/ListeningWall/pipe_ring.py) synthesizes the copper resonance in BrassReturn.wav. The scene layers it over the existing knock sounds.
+
+### The Clockwork Landing
+
+[ClockworkLanding](../Assets/_Scripts/RollCall/ClockworkLanding.cs) takes control when the Listening Wall enters Safe. PromisePassage forwards input and fades and checks for the final Safe state. The tower stays inactive until the crossing. The side camera frames the stairs and moves toward Theo’s hands as he braces a door.
+
+Floor indices run from zero at the bottom to three at the exit. Each landing owns its collisions, prints, door, light and spill. During traversal the motor follows the tread line with both sets of barriers off. Destination barriers activate as Theo steps off. Each new print is paired with a footstep. A completed wait advances the hands and the bird. A premature crossing reverses the hands and restores the checkpoint under a fade.
+
+[Blender source](../ArtSource/ClockworkLanding/ClockworkLanding.blend) · [Exporter](../ArtSource/ClockworkLanding/clockwork.py) · [Threshold shader](../Assets/Art/RollCall/Ward/ClockThreshold.shader). The Blender script exports at local pivots before arranging the inspection scene. Preserve mesh names, Wear colours and Finish UVs for the Scullery material. The two threshold materials share a shader for the amber pane and the widening spill.
 
 ### Theo’s movement sounds
 
