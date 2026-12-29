@@ -75,8 +75,21 @@ Shader "Apeirophobia/Night air"
                 }
                 else if(_Kind<3.5) // hand-blown panes with vertical streaks
                 {
-                    float m=noise(uv*float2(8,4))*.47+noise(uv*float2(46,5))*.25+noise(uv*float2(168,16))*.17+noise(uv*174)*.11;
+                    float2 pixel=fwidth(uv);
+                    float filter=saturate(1-96*max(pixel.x,pixel.y));
+                    float fine=noise(uv*float2(168,16))*.17+noise(uv*174)*.11;
+                    float m=noise(uv*float2(8,4))*.47+noise(uv*float2(46,5))*.25+lerp(.14,fine,filter);
                     col.rgb*= (.25+1.35*m)*(.52+.48*uv.y)*(1-.56*smoothstep(.64,1,max(d.x,d.y)));
+                }
+                else if(_Kind>4.5) // Steam above the serving hatch
+                {
+                    float phase=t*.34+i.world.z*.63;
+                    float2 p=float2(uv.x,uv.y-phase*.59);
+                    float bend=noise(p*float2(2,4))-.5;
+                    float x=abs(uv.x-.5+bend*(.13+.48*uv.y));
+                    float density=noise(p*float2(6,7)+bend)*.75+noise(p*float2(11,19))*.25;
+                    float edge=1-smoothstep(.0,.085+.39*uv.y,x);
+                    col.a*=edge*smoothstep(.01,.14,uv.y)*(1-smoothstep(.21,.95,uv.y))*smoothstep(.16,.8,density);
                 }
                 else // condensation and old wash on plaster
                 {

@@ -206,6 +206,28 @@ namespace Apeirophobia.RollCall
                 Mathf.Abs(Mathf.DeltaAngle(yaw, heading)) / 580f);
         }
 
+        // Two hands follow the turning leaf. Keep the push pose under load
+        // while the player listens, instead of looping the whole push clip.
+        public void BraceDoor(Vector3 mark,Vector3 handle,float heading,float strength,float travel,float wait,float dt)
+        {
+            float phase=travel*.58f+.11f+.018f*Mathf.Sin(wait*3);
+            gait.SampleAction(push,phase*push.length,strength);
+            Vector3 target=Vector3.MoveTowards(transform.position,mark,dt*1.95f);
+            motor.FollowContact(target,Mathf.MoveTowardsAngle(model.transform.eulerAngles.y,heading,dt*510f),dt,false);
+            float grip=strength*Mathf.Clamp01(1-Vector3.Distance(target,mark)*3);
+            Vector3 side=model.transform.right*.108f;
+            Pin(left,handle-side,grip);
+            Pin(right,handle+side,grip);
+            if (wait>0)
+            {
+                var head=model.GetBoneTransform(HumanBodyBones.Head);
+                float listen=Ease(wait,.32f,1.15f)*(1-Ease(wait,4.17f,5.4f));
+                head.Rotate(Vector3.up,-53f*listen,Space.World);
+            }
+        }
+
+        public void ReleaseDoor() => gait.SampleAction(push,0,0);
+
         public void StartBed(Vector3 target, bool answer) => StartReach(target, signal.TouchBed, answer);
 
         public void StartReach(Vector3 target, System.Action contact = null, bool answer = false, Vector3 stepBack = default,

@@ -16,6 +16,7 @@ namespace Apeirophobia.RollCall
         public ClosedStacks stacks;
         public CopyRoom copyRoom;
         public CounterweightRoom balance;
+        public PromisePassage promise;
         public NightRounds rounds;
         public DormitoryKeepsakes keepsakes;
         [Min(8)] public float length = 18f;
@@ -79,6 +80,7 @@ namespace Apeirophobia.RollCall
             stacks.Initialize(gait, library.readingRoom,library.rules);
             copyRoom.Initialize(gait,library.shift);
             balance.Initialize(gait,signal);
+            promise.Initialize(gait,contact,movement);
             ResetRun();
             SetView();
         }
@@ -90,6 +92,7 @@ namespace Apeirophobia.RollCall
             stacks.SetView(orbit.SideView);
             copyRoom.SetView(orbit.SideView);
             balance.SetView(orbit.SideView);
+            promise.View(orbit.SideView);
             room.SetSideView(orbit.SideView);
             before.SetSideView(orbit.SideView);
             after.SetSideView(orbit.SideView);
@@ -105,6 +108,7 @@ namespace Apeirophobia.RollCall
             stacks.ResetPassage();
             copyRoom.ResetRoom();
             balance.ResetRoom();
+            promise.ResetPassage();
             signal.Restart();
             letter.Lower();
             rounds.ResetRounds(MoveOrigin);
@@ -194,6 +198,8 @@ namespace Apeirophobia.RollCall
             if (Answered)
             {
                 room.Daybreak(signal.Daylight);
+                if (promise.Tick(transform.position,library.shift.Finished,keys,
+                    !acting && !crouch && movement.CrouchAmount==0,orbit.SideView,dt,MoveOrigin)) return;
                 if (library.Watch(transform.position, movement.CrouchAmount, dt, contact, keys))
                 {
                     movement.ResetPose();
@@ -234,7 +240,7 @@ namespace Apeirophobia.RollCall
                     float jump = stacks.Advance(pos, movement, glance || turned, dt);
                     if (jump > 0) MoveOrigin(pos - Vector3.forward * jump);
                     if (stacks.Complete) copyRoom.Advance(pos, movement, dt);
-                    if (balance.Finished && library.shift.Finished)
+                    if (promise.Complete)
                     {
                         Finished = true;
                         finishTime = Time.time;
@@ -302,7 +308,7 @@ namespace Apeirophobia.RollCall
         void LateUpdate()
         {
             if (!library.Inspecting && !signal.Reading && orbit && movement) orbit.Follow(movement, Time.deltaTime,
-                Mathf.Max(signal.ListenWeight, stacks.Listen), signal.LookForFriend, contact.AnswerFocus);
+                Mathf.Max(signal.ListenWeight, stacks.Listen), signal.LookForFriend, contact.AnswerFocus, promise.Tension, promise.CloseUp);
             if (leavingFirstBed)
             {
                 GeometryUtility.CalculateFrustumPlanes(view, cameraPlanes);
@@ -374,7 +380,7 @@ namespace Apeirophobia.RollCall
                     float z = transform.position.z - room.transform.position.z;
                     shade = Mathf.SmoothStep(1, 0, Mathf.Min(z, length - z) / 1.05f);
                 }
-                shade = Mathf.Max(shade, Mathf.Max(library.Darkness,stacks.Shade) * 2.1f);
+                shade = Mathf.Max(shade, Mathf.Max(promise.Darkness,Mathf.Max(library.Darkness,stacks.Shade)) * 2.1f);
                 if (shade > 0)
                 {
                     GUI.color = new Color(.018f, .027f, .041f, shade * .48f);
@@ -384,16 +390,16 @@ namespace Apeirophobia.RollCall
                 bool inStacks = Answered && transform.position.z >= room.transform.position.z + length;
                 bool beyond = inStacks && stacks.Stage != ClosedStacks.Passage.Shut && transform.position.z > library.end.position.z;
                 bool seeking = signal.Stage == PaperSignal.Chapter.Sealed;
-                string line = beyond ? library.shift.Thought ?? library.rules.Thought ?? stacks.Thought : inStacks ? library.Memory :
+                string line = beyond ? promise.Thought ?? library.shift.Thought ?? library.rules.Thought ?? stacks.Thought : inStacks ? library.Memory :
                     seeking ? keepsakes.Thought ?? signal.Thought : signal.Thought;
                 if (beyond && balance.Message != null) letter.DrawScrap(w,h);
                 else if (line != null) Caption(.13f, line, text, 1);
-                string instruction = beyond ? library.shift.Prompt ?? balance.Prompt ?? copyRoom.Prompt ?? library.routes.Prompt ?? library.rules.Prompt ?? stacks.Prompt
+                string instruction = beyond ? promise.Prompt ?? library.shift.Prompt ?? balance.Prompt ?? copyRoom.Prompt ?? library.routes.Prompt ?? library.rules.Prompt ?? stacks.Prompt
                     : inStacks ? library.routes.Prompt ?? library.Prompt
                     : contact.Prompt ?? signal.Prompt ?? (seeking ? keepsakes.Prompt : null) ?? rounds.Prompt ?? signal.Hint();
                 if (inStacks && library.routes.Prompt != null && library.Watchman.CanToss)
                     instruction += "       F    Toss a marble";
-                Vector3? point = beyond ? library.shift.Point ?? balance.PromptPoint ?? library.routes.PromptPoint ?? library.rules.Point :
+                Vector3? point = beyond ? promise.Point ?? library.shift.Point ?? balance.PromptPoint ?? library.routes.PromptPoint ?? library.rules.Point :
                     inStacks ? library.routes.PromptPoint ?? library.PromptPoint :
                     contact.Prompt != null ? contact.PromptPoint :
                     signal.Prompt != null ? signal.PromptPoint : seeking ? keepsakes.PromptPoint : null;

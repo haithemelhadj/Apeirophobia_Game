@@ -77,7 +77,19 @@ The empty chair moves as a unit with the red scarf and the optional slip. Readin
 
 `NightShift` assigns the same Lantern Keeper to the windows and then to the archive beyond the paired desks. The patrol is relative to each room. `Librarian` continues to handle hearing, visibility, close contact and pursuit. Disturbing the returns stand redirects his patrol. Theo can crouch behind him on the foreground side, then reach for the key while he sorts. Running can interrupt the routine.
 
-Book and key transfers happen on reach contact. After 22 seconds with the key away from his belt, the Keeper resumes his rounds until the book is disturbed again. A catch before unlocking returns the key. An unlocked grille stays open. Returning the key and reading the register can happen in either order after unlocking. The chapter ends at the far doors once both conditions are met.
+Book and key transfers happen on reach contact. After 22 seconds with the key away from his belt, the Keeper resumes his rounds until the book is disturbed again. A catch before unlocking returns the key. An unlocked grille stays open. Returning the key and reading the register can happen in either order after unlocking. Both conditions unlock the passage at the archive doors.
+
+### The Promise
+
+`PromisePassage` owns the two leaf pairs beyond the register. The archive stop stays solid until the player has filed the register and returned the key. The fire door ahead uses F. `TheoContact.BraceDoor` follows its hinge and pins both hands. Releasing before the small footsteps pass lets it shut. Waiting through the two taps and the approaching shoes triggers a cloth sound and a scarf impulse. The player can then release F and run. The camera eases toward a rear angle while the original side controls stay fixed. The player can still toggle orbit. A catch in the first chase returns Theo beyond the fire door.
+
+### The hallway and dining room
+
+`RememberedHall` reveals individual prints, moves the scratched door and tips the floorboards in sequence. The falling floor has a separate retry by the scratched door. At the tables, running footsteps build noise. Quiet steps and standing still let it subside. The plate transfer, spare chair, spoon and mass chair movement lead to another pursuit. The original end card now follows the service exit. The legacy Runner Scene still belongs to the original menu route.
+
+The two materials using `Traces.shader` render the chalky soles and the shadow behind the window. The school furniture, doors and foley reuse existing project assets. The double remains unseen. The new service props use `ServingHatch.fbx`. `Scullery.shader` reads sRGB vertex paint and a metalness and smoothness pair from UV0. Values above one in the first channel mark lamps. `NightAir.shader` carries the animated steam and filters the fine streaks on the glass.
+
+The editable meshes and background Blender 5 export script are under `ArtSource/ServingHatch`. The FBX uses local origins so each object can be placed separately. The eleven window bays have recessed panes and interrupted rails to prevent z-fighting. The archive keeps one active fanlight at the join. The falling span disables its projected light when the floor drops.
 
 ### Theo’s movement sounds
 

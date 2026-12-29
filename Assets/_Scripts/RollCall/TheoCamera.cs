@@ -64,7 +64,7 @@ namespace Apeirophobia.RollCall
             pitch = Mathf.Lerp(pitch, targetPitch, response);
         }
 
-        public void Follow(TheoMotor motor, float dt, float listen, float absence, float answer)
+        public void Follow(TheoMotor motor, float dt, float listen, float absence, float answer, float pursuit, float wait)
         {
             if (dt <= 0f) return;
             run = Mathf.Lerp(run, motor.RunAmount, 1f - Mathf.Exp(-4.8f * dt));
@@ -78,11 +78,11 @@ namespace Apeirophobia.RollCall
                     target = Mathf.Lerp(Mathf.Lerp(target, 1.49f, absence), .12f, answer);
                 lead = Mathf.Lerp(lead, target, 1f - Mathf.Exp(-3.4f * dt));
                 depth = Mathf.Lerp(depth, transform.position.x * 0.55f, 1f - Mathf.Exp(-4f * dt));
-                float lens = trackLens + run * 1.6f - answer * 11.5f;
+                float lens = trackLens + run * 1.6f - answer * 11.5f - wait * 6.5f + pursuit * 2.8f;
                 view.fieldOfView = lens;
                 float framing = Mathf.Max(1f, 1.5f / view.aspect);
-                Vector3 focus = new Vector3(depth, 1.38f - .075f * motor.CrouchAmount - .54f * answer, transform.position.z + lead);
-                Quaternion angle = Quaternion.Euler(10.5f, -86f, 0f);
+                Vector3 focus = new Vector3(depth, 1.38f - wait*.37f - .075f * motor.CrouchAmount - .54f * answer, transform.position.z + lead - wait * .7f + pursuit*.48f);
+                Quaternion angle = Quaternion.Euler(10.5f+pursuit*4f, -86f+pursuit*34f+wait*31f, 0f);
                 view.transform.SetPositionAndRotation(focus - angle * Vector3.forward * (trackDistance * framing), angle);
                 return;
             }

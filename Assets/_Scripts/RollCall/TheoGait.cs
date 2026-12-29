@@ -18,6 +18,7 @@ namespace Apeirophobia.RollCall
         AnimationClipPlayable lowIdle, creeping, startled;
         float lowTime, lowWeight;
 
+        public void BrushScarf() => wake += Vector3.forward*.74f-Vector3.right*.42f;
         public void Hesitate() => reactions.Hesitate();
         public void CheckShoulder(float side) => reactions.CheckShoulder(side);
         public void HearSound(Vector3 position, float radius, float intensity = 1f, bool scripted = false)
