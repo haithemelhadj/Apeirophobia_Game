@@ -22,7 +22,10 @@ Wait for completed or up_to_date. Require compilationFailed false. Capture the i
 6. Open the book. Leave the reading area between knocks and return. Each knock should extinguish one candle, first 021 and then 023. Check that pressing E at the book cannot skip the reply.
 7. Approach chair 023 and press E. Theo should knock, step away from the table corner and see the paper bird. Walk straight back to the book with A in side view. Read the right page.
 8. Watch for the chair sliding back, the page turning and the light under the doors. Revisit the optional card and check that both entries now have a return date.
-9. Leave through the far end and use R to restart. Check that the library is hidden, both candles are reset and the card is overdue on the next visit. Check the Unity console for new errors.
+9. Approach the lit doors. After the panels slide apart, walk under the 023 sign. Pause in the moonlight and listen for one more step. Try moving slowly, sprinting and crouching.
+10. Continue past the first staircase. Check the shelf sliding behind Theo and the lights going out. Cross the next arch, then the one beyond it. The third crossing should return Theo to the second bay. Look up at the table and chairs.
+11. Walk into the blocking bookcase. After Theo stops and hears the other step, press Q or turn to look back. The bookcase should clear the aisle and rotate against the wall. Check the exit in both camera modes. The final sound should come from ahead.
+12. Leave through the far end and use R to restart. Confirm the doors are shut, ceiling furniture is hidden and the first carriage and lamps have reset. Check that the library is hidden, both candles are reset and the card is overdue on the next visit. Check the Unity console for new errors.
 
 ## Regression checklist
 

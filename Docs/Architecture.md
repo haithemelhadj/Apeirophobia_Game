@@ -21,6 +21,14 @@ Open `Assets/_Scenes/Gameplay/RollCall.unity` directly. Its authored roots separ
 
 Run `ArtSource/Audio/reading_room.py` with Python, NumPy and SciPy to regenerate the draft and chair scrape. Run `ArtSource/Dormitory/keepsakes.py` in Blender 5 background mode to regenerate the enamel tags, bobbin and wax.
 
+### Closed stacks
+
+`ClosedStacks` lives under the library in the Roll Call scene. The arch and repeat markers define one bay. Crossing the second marker moves Theo back by the distance between the two, retaining his speed, camera offset and overshoot. The reading room remains reachable. A shelf closes across the route while off camera. Stop, wait for the trailing footfall and look back to release it. The passage ends beyond the last doors.
+
+The sound sources track actual distance travelled and time at rest. The second cadence has gaps and falls silent when Theo looks back. There is no pursuer model or pathfinding agent. The rear bookcase moves within its recess and the blocking case retracts before it pivots. Check these clearances when resizing the gallery.
+
+Regenerate the doorway, staircase, window, enamel sign and lamp with `ArtSource/Dormitory/closed_stacks.py` in Blender 5 background mode. `ArtSource/Audio/stack_audio.py` creates the shoe variations and carriage sound with NumPy and SciPy.
+
 ## Original scene flow
 
 | Build index | Scene in Assets/_Scenes | Purpose |

@@ -13,6 +13,7 @@ namespace Apeirophobia.RollCall
         public Animator theo;
         public Font lettering;
         public LibraryThreshold library;
+        public ClosedStacks stacks;
         [Min(8)] public float length = 18f;
 
         public int Pass { get; private set; }
@@ -62,6 +63,7 @@ namespace Apeirophobia.RollCall
             clockSound.minDistance = 18f;
             clockSound.outputAudioMixerGroup = sounds.outputAudioMixerGroup;
             library.Initialize(lettering, signal, gait, theo);
+            stacks.Initialize(gait, library.readingRoom);
             ResetRun();
             SetView();
         }
@@ -69,6 +71,7 @@ namespace Apeirophobia.RollCall
         void SetView()
         {
             library.SetView(orbit.SideView);
+            stacks.SetView(orbit.SideView);
             room.SetSideView(orbit.SideView);
             before.SetSideView(orbit.SideView);
             after.SetSideView(orbit.SideView);
@@ -81,6 +84,7 @@ namespace Apeirophobia.RollCall
             heardClock = emptyNeighbours = false;
             sounds.Stop();
             library.ResetAisle(after);
+            stacks.ResetPassage();
             signal.Restart();
             if (contact) contact.ResetProps();
             movement.ResetPose();
@@ -181,7 +185,17 @@ namespace Apeirophobia.RollCall
                 int direction = localZ >= length ? 1 : -1;
                 if (Answered && direction == 1)
                 {
-                    if (library.ReachStacks(transform)) { Finished = true; finishTime = Time.time; Cursor.lockState = CursorLockMode.None; }
+                    if (library.ReachStacks(transform)) stacks.Enter();
+                    bool glance = keys != null && keys.qKey.isPressed;
+                    bool turned = theo.transform.forward.z < -.62f || (!orbit.SideView && view.transform.forward.z < -.62f);
+                    float jump = stacks.Advance(pos, movement, glance || turned, dt);
+                    if (jump > 0) MoveOrigin(pos - Vector3.forward * jump);
+                    if (stacks.Complete)
+                    {
+                        Finished = true;
+                        finishTime = Time.time;
+                        Cursor.lockState = CursorLockMode.None;
+                    }
                     return;
                 }
                 Pass += direction;
@@ -239,7 +253,7 @@ namespace Apeirophobia.RollCall
         void LateUpdate()
         {
             if (!library.Reading && !signal.Reading && orbit && movement) orbit.Follow(movement, Time.deltaTime,
-                signal.ListenWeight, signal.LookForFriend, contact.AnswerFocus);
+                Mathf.Max(signal.ListenWeight, stacks.Listen), signal.LookForFriend, contact.AnswerFocus);
             if (contact && contact.enabled) contact.UpdateVisibility(view, Time.deltaTime);
         }
 
@@ -295,7 +309,7 @@ namespace Apeirophobia.RollCall
                     float z = transform.position.z - room.transform.position.z;
                     shade = Mathf.SmoothStep(1, 0, Mathf.Min(z, length - z) / 1.05f);
                 }
-                shade = Mathf.Max(shade,library.Darkness * 2.1f);
+                shade = Mathf.Max(shade, Mathf.Max(library.Darkness,stacks.Shade) * 2.1f);
                 if (shade > 0)
                 {
                     GUI.color = new Color(.018f, .027f, .041f, shade * .48f);
@@ -303,9 +317,10 @@ namespace Apeirophobia.RollCall
                     GUI.color = Color.white;
                 }
                 bool inStacks = Answered && transform.position.z >= room.transform.position.z + length;
-                string line = inStacks ? library.Memory : signal.Thought;
+                bool beyond = inStacks && stacks.Stage != ClosedStacks.Passage.Shut && transform.position.z > library.end.position.z;
+                string line = beyond ? stacks.Thought : inStacks ? library.Memory : signal.Thought;
                 if (line != null) Caption(.13f, line, text, 1);
-                string instruction = inStacks ? library.Prompt : contact.Prompt ?? signal.Prompt ?? signal.Hint();
+                string instruction = beyond ? stacks.Prompt : inStacks ? library.Prompt : contact.Prompt ?? signal.Prompt ?? signal.Hint();
                 if (!string.IsNullOrEmpty(instruction))
                     Caption(.89f, instruction, text, 1);
                 if (age < 7 && signal.Stage == PaperSignal.Chapter.Sealed && instruction == null && line == null)

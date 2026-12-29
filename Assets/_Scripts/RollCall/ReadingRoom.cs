@@ -15,7 +15,9 @@ namespace Apeirophobia.RollCall
         TheoGait gait;
         AudioSource left, right, air;
         Vector3 chairHome, flameSize;
-        float strength, wax, elapsed, presence;
+        float strength, wax, elapsed, presence, opening;
+
+        public void SetDoorOpening(float fraction) => opening = fraction;
         int knocks;
         bool sliding, turned, exiting;
 
@@ -60,7 +62,7 @@ namespace Apeirophobia.RollCall
             left.Stop();
             right.Stop();
             air.Stop();
-            air.volume = presence = elapsed = 0;
+            opening = air.volume = presence = elapsed = 0;
             sliding = turned = exiting = false;
             knocks = 0;
             bird.gameObject.SetActive(false);
@@ -128,7 +130,7 @@ namespace Apeirophobia.RollCall
             // Walking away suspends the question. The player can always come back to it.
             if ((listening && nearby) || answered || read) elapsed += dt;
             float hush = listening ? Ease(elapsed, .15f, 1) : read ? Ease(elapsed, 1, 3) : 0;
-            presence = Mathf.MoveTowards(presence, Ease(player.z, 17.8f, 25f), dt);
+            presence = Mathf.MoveTowards(presence, Ease(player.z, 17.8f, 25f) * (1 - .63f * Ease(player.z, 36f, 46f)), dt);
             air.volume = Mathf.MoveTowards(air.volume, presence * (.19f - hush * .17f), dt * .29f);
 
             if (listening)
@@ -168,8 +170,9 @@ namespace Apeirophobia.RollCall
                 }
                 library.leaf.localRotation = Quaternion.Euler(-178 * Ease(elapsed, 3.18f, 4.3f), 0, 0);
                 float light = Ease(elapsed, 4.55f, 5.9f);
-                doorLight.intensity = 1.37f * light;
-                if (light > .12f && !doorCrack.activeSelf) doorCrack.SetActive(true);
+                doorLight.intensity = 1.37f * light * (1 - opening);
+                bool showCrack = light > .12f && opening < .1f;
+                if (doorCrack.activeSelf != showCrack) doorCrack.SetActive(showCrack);
             }
 
             library.emptyChair.position = chairHome + Vector3.forward * (.29f * pull);
