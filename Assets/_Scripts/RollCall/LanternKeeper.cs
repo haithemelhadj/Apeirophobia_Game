@@ -25,6 +25,7 @@ namespace Apeirophobia.RollCall
         Vector3 momentum;
         float speed, stride, clock, fade;
         Vector3 anchor;
+        float aisleX;
         MaterialPropertyBlock reveal;
         static readonly int Window = Shader.PropertyToID("_Window");
 
@@ -45,7 +46,7 @@ namespace Apeirophobia.RollCall
                 return new Vector3(Mathf.Clamp(point.x,-.15f,.14f),0,
                     Mathf.Clamp(point.z,anchor.z-2.64f,anchor.z+2.49f));
             if (InGallery)
-                return new Vector3(Mathf.Clamp(point.x,-.12f,.14f),0,
+                return new Vector3(Mathf.Clamp(point.x,aisleX-.12f,aisleX+.14f),0,
                     Mathf.Clamp(point.z,anchor.z-3.6f,anchor.z+2.14f));
             float z = Mathf.Clamp(point.z-anchor.z,-1.01f,2.74f);
             float widen = Mathf.InverseLerp(1.58f,2.48f,z);
@@ -55,9 +56,10 @@ namespace Apeirophobia.RollCall
             return anchor + new Vector3(x,0,z);
         }
 
-        public void ResetRoute(Vector3 origin,bool gallery=false,NightShift patrol=null)
+        public void ResetRoute(Vector3 origin,bool gallery=false,NightShift patrol=null,float laneCentre=0)
         {
             shift = patrol;
+            aisleX = laneCentre;
             InGallery = gallery || Later;
             anchor = origin;
             gameObject.SetActive(true);

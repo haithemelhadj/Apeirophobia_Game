@@ -78,10 +78,12 @@ namespace Apeirophobia.RollCall
                     target = Mathf.Lerp(Mathf.Lerp(target, 1.49f, absence), .12f, answer);
                 lead = Mathf.Lerp(lead, target, 1f - Mathf.Exp(-3.4f * dt));
                 depth = Mathf.Lerp(depth, transform.position.x * 0.55f, 1f - Mathf.Exp(-4f * dt));
-                float lens = trackLens + run * 1.6f - answer * 11.5f - wait * 6.5f + pursuit * 2.8f;
+                float furnace = Mathf.SmoothStep(0,1,Mathf.InverseLerp(203,208,transform.position.z))
+                    * (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(213,217,transform.position.z)));
+                float lens = trackLens + furnace * 3.6f + run * 1.6f - answer * 11.5f - wait * 6.5f + pursuit * 2.8f;
                 view.fieldOfView = lens;
                 float framing = Mathf.Max(1f, 1.5f / view.aspect);
-                Vector3 focus = new Vector3(depth, 1.38f - wait*.37f - .075f * motor.CrouchAmount - .54f * answer, transform.position.z + lead - wait * .7f + pursuit*.48f);
+                Vector3 focus = new Vector3(depth, 1.38f + furnace*.42f - wait*.37f - .075f * motor.CrouchAmount - .54f * answer, transform.position.z + lead - wait * .7f + pursuit*.48f);
                 Quaternion angle = Quaternion.Euler(10.5f+pursuit*4f, -86f+pursuit*34f+wait*31f, 0f);
                 view.transform.SetPositionAndRotation(focus - angle * Vector3.forward * (trackDistance * framing), angle);
                 return;

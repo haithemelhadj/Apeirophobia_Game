@@ -85,11 +85,19 @@ Book and key transfers happen on reach contact. After 22 seconds with the key aw
 
 ### The hallway and dining room
 
-`RememberedHall` reveals individual prints, moves the scratched door and tips the floorboards in sequence. The falling floor has a separate retry by the scratched door. At the tables, running footsteps build noise. Quiet steps and standing still let it subside. The plate transfer, spare chair, spoon and mass chair movement lead to another pursuit. The original end card now follows the service exit. The legacy Runner Scene still belongs to the original menu route.
+`RememberedHall` reveals individual prints, moves the scratched door and tips the floorboards in sequence. The falling floor has a separate retry by the scratched door. At the tables, running footsteps build noise. Quiet steps and standing still let it subside. The plate transfer, spare chair, spoon and mass chair movement lead to another pursuit. The service doors lead directly to the boiler house. The legacy Runner Scene still belongs to the original menu route.
 
 The two materials using `Traces.shader` render the chalky soles and the shadow behind the window. The school furniture, doors and foley reuse existing project assets. The double remains unseen. The new service props use `ServingHatch.fbx`. `Scullery.shader` reads sRGB vertex paint and a metalness and smoothness pair from UV0. Values above one in the first channel mark lamps. `NightAir.shader` carries the animated steam and filters the fine streaks on the glass.
 
 The editable meshes and background Blender 5 export script are under `ArtSource/ServingHatch`. The FBX uses local origins so each object can be placed separately. The eleven window bays have recessed panes and interrupted rails to prevent z-fighting. The archive keeps one active fanlight at the join. The falling span disables its projected light when the floor drops.
+
+### The Banked Fire
+
+The service doors open once the escape at the dining tables is complete. `BankedFire` owns a separate checkpoint beyond the gate. The red wheel releases the wagon brake. Docking the loaded wagon holds the bypass down so the same wheel can feed pressure to the gate. Partial pushes retain the cart position. The gate remains open on retries.
+
+A second instance of the Lantern Keeper rig walks the rear service aisle. The three heat shields break his sight line when Theo crouches. Between them, a vent cycle briefly conceals movement and masks the footfalls from `TheoFoley.Planted`. An unmasked step directs an investigation to its source. Sustained exposure or loud running sends Theo back to the first shield. No recording or microphone input is involved.
+
+`ArtSource/BankedFire` holds the Blender source, the Blender 5 export script and the generator for two original ambient loops. The unit-scale model uses the same painted metal and enamel shader as the serving hatch. The firebox uses its own UV finish code so its flicker stays independent of the lamps. The current playable section ends at the door to the pumps.
 
 ### Theo’s movement sounds
 

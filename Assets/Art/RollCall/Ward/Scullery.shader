@@ -87,6 +87,17 @@ Shader "Apeirophobia/Scullery"
                 s.normalTS=half3(0,0,1);
                 s.occlusion=lerp(.54,1,smoothstep(.03,.24,i.world.y));
                 s.emission=paint*glow*2.85+base*half3(.059,.073,.083);
+                // Dedicated UV codes separate the firebox and glazed basement openings from lamps.
+                if (i.finish.x>2.04 && i.finish.x<2.23)
+                {
+                    float2 flame=i.local.xy*float2(8,3);
+                    flame.y-=_Time.y*1.82;
+                    float curl=grain(flame+grain(flame*.74))+.36*grain(flame*2.63);
+                    half heat=smoothstep(.23,.99,curl+.38*(1.74-i.local.y));
+                    s.emission=lerp(half3(.98,.045,.003),half3(6.7,2.48,.27),heat);
+                }
+                if (i.finish.x>1.3 && i.finish.x<1.6)
+                    s.emission=paint*(.48+.37*n+.19*grain(p*float2(94,3)));
                 half3 color=UniversalFragmentPBR(input,s).rgb;
                 return half4(MixFog(color,i.fog),1);
             }

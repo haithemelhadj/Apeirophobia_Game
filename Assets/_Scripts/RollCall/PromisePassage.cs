@@ -15,6 +15,7 @@ namespace Apeirophobia.RollCall
         public AudioClip runner, catchClip, knock, hollow;
         public AudioClip[] boots;
         public RememberedHall hall;
+        public BankedFire boiler;
         public enum Beat { Archive, Approach, Holding, Passed, Flight, Hall }
         public Beat Stage { get; private set; }
         public string Prompt { get; private set; }
@@ -22,8 +23,8 @@ namespace Apeirophobia.RollCall
         public string Thought => timeLeft>0 ? words : null;
         public float Tension { get; private set; }
         public float CloseUp { get; private set; }
-        public bool Complete => Stage==Beat.Hall && hall.Complete;
-        public float Darkness => Stage==Beat.Hall ? hall.Darkness : Mathf.Max(0,1-Mathf.Abs(fade-.45f)/.45f);
+        public bool Complete => Stage==Beat.Hall && hall.Complete && boiler.Stage==BankedFire.Beat.Safe;
+        public float Darkness => Stage==Beat.Hall ? Mathf.Max(hall.Darkness,boiler.Darkness) : Mathf.Max(0,1-Mathf.Abs(fade-.45f)/.45f);
         public bool AtDoor => Stage==Beat.Holding || Stage==Beat.Passed;
         float Door => stop.transform.position.z;
         float Arch => archiveStop.transform.position.z;
@@ -45,6 +46,7 @@ namespace Apeirophobia.RollCall
             power=new float[lamps.Length];
             for (int i=0;i<lamps.Length;i++) power[i]=lamps[i].intensity;
             hall.Initialize(this,contact,pose);
+            boiler.Initialize(this,pose,movement,contact);
         }
 
         public void View(bool side)
@@ -75,6 +77,7 @@ namespace Apeirophobia.RollCall
             Swing();
             RestoreLights();
             hall.ResetHall();
+            boiler.Restore();
         }
 
         void RestoreLights()
@@ -294,6 +297,13 @@ namespace Apeirophobia.RollCall
             }
             if (Stage==Beat.Hall)
             {
+                if (hall.Complete)
+                {
+                    bool braced=boiler.Tick(pos,keys,standing,dt,warp);
+                    Prompt=boiler.Prompt;
+                    Point=boiler.Point;
+                    return braced;
+                }
                 bool blocked=hall.Tick(pos,keys,standing,dt,warp,motor);
                 Prompt=hall.Prompt;
                 Point=hall.Point;
