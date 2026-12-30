@@ -8,7 +8,6 @@ namespace Apeirophobia.RollCall
         [Range(0.01f, 0.5f)] public float sensitivity = 0.105f;
         [Range(1f, 5f)] public float distance = 2.65f;
         [Range(35f, 75f)] public float fieldOfView = 46f;
-        [Range(0f, 8f)] public float runWidening = 4f;
         [Range(-0.6f, 0.6f)] public float shoulder = 0.23f;
         public LayerMask obstacles = 1;
 
@@ -16,22 +15,25 @@ namespace Apeirophobia.RollCall
         [Range(6f, 13f)] public float trackDistance = 8.65f;
         [Range(23f, 42f)] public float trackLens = 31f;
         public bool SideView { get; private set; } = true;
-        float lead, depth;
+        [Range(.35f, 1.5f)] public float sideZone = .94f;
+        [Range(.35f, 1.6f)] public float depthZone = 1.05f;
+        [Range(.12f, .6f)] public float settleTime = .29f;
+        Vector2 anchor, rail, railVelocity;
+        bool initialized;
         Camera view;
-        EmptyLift lift;
+        float fogStart, fogEnd, clipDistance, extension;
         ClockworkLanding tower;
-        float yaw, targetYaw, pitch, targetPitch, run, arm, returnSpeed;
-        Vector3 followOffset;
+        float yaw, targetYaw, pitch, targetPitch, arm, returnSpeed;
         public float Yaw => SideView ? -90f : yaw;
 
         public void Initialize(Camera camera)
         {
             view = camera;
+            fogStart = RenderSettings.fogStartDistance;
+            fogEnd = RenderSettings.fogEndDistance;
+            clipDistance = view.farClipPlane;
             if (TryGetComponent<RollCall>(out var chapter) && chapter.promise)
-            {
-                lift=chapter.promise.lift;
-                tower=chapter.promise.landing;
-            }
+                tower = chapter.promise.landing;
         }
 
         internal void ReturnToSide()
@@ -42,12 +44,9 @@ namespace Apeirophobia.RollCall
 
         public void ResetView()
         {
-            lead = 0.8f;
-            depth = 0;
-            yaw = targetYaw = run = returnSpeed = 0f;
+            CutToPlayer();
+            yaw = targetYaw = 0f;
             targetPitch = pitch = 9f;
-            arm = distance;
-            followOffset = Vector3.zero;
         }
 
         public void ReadOrbit(float dt)
@@ -77,73 +76,122 @@ namespace Apeirophobia.RollCall
             pitch = Mathf.Lerp(pitch, targetPitch, response);
         }
 
-        public void Follow(TheoMotor motor, float dt, float listen, float absence, float answer, float pursuit, float wait)
+        // Slide the tracking point just enough to put Theo back on the edge.
+        // It stays where he left it when he stops or reverses inside the zone.
+        static float Track(float center, float position, float radius) =>
+            Mathf.Clamp(center, position - radius, position + radius);
+
+        // The repeated dormitory and stacks reuse world space. Rebase both
+        // points together so the old camera velocity survives the doorway.
+        internal void CrossSeam(float displacement)
+        {
+            anchor.y += displacement;
+            rail.y += displacement;
+        }
+
+        internal void CutToPlayer()
+        {
+            SetExtension(0f);
+            initialized = false;
+            railVelocity = Vector2.zero;
+            arm = distance;
+            returnSpeed = 0;
+        }
+
+        static float Blend(float from, float to, float z) =>
+            Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, z));
+
+        // Keep linear fog at the same distance from the set, even when
+        // framing a tall room or running in a narrower window.
+        internal float Extension => extension;
+        internal void SetExtension(float extra)
+        {
+            if (Mathf.Approximately(extra, extension)) return;
+            extension = extra;
+            if (view) view.farClipPlane = clipDistance + extra;
+            if (RenderSettings.fogMode != FogMode.Linear) return;
+            RenderSettings.fogStartDistance = fogStart + extra;
+            RenderSettings.fogEndDistance = fogEnd + extra;
+        }
+
+        void FollowSide(float dt)
+        {
+            var player = transform.position;
+            var position = new Vector2(player.x, player.z);
+            if (!initialized)
+            {
+                anchor = rail = position;
+                initialized = true;
+            }
+
+            // X is depth into the room, Z is the horizontal axis of the shot.
+            anchor.x = Track(anchor.x, position.x, depthZone);
+            anchor.y = Track(anchor.y, position.y, sideZone);
+            rail = Vector2.SmoothDamp(rail, anchor, ref railVelocity, settleTime, 4f, dt);
+
+            if ((rail - anchor).sqrMagnitude < 0.000001f && railVelocity.sqrMagnitude < .0001f)
+            {
+                rail = anchor;
+                railVelocity = Vector2.zero;
+            }
+
+            float z = rail.y;
+            var aim = Quaternion.Euler(10.5f, -86f, 0);
+            var focus = new Vector3(rail.x * .65f, 1.38f, z);
+            float halfHeight = trackDistance * Mathf.Tan(trackLens * Mathf.Deg2Rad * .5f);
+            float span = halfHeight;
+            float aspect = 1.5f;
+
+            // Pull back once on the approaches to the larger puzzle rooms.
+            // No changes to the lens, angle or framing on button presses.
+            float furnace = Blend(201, 208, z);
+            float basin = Blend(221, 228, z);
+            span = Mathf.Lerp(span, 2.72f, furnace);
+            span = Mathf.Lerp(span, 3.43f, basin);
+            focus.y += .42f * furnace + .78f * basin;
+
+            // The two carriers and the bridge stay in one shot, including
+            // during the brake test and the opening of the satchel.
+            float shaft = Blend(243, 251, z);
+            float landing = Blend(256.6f, 261.7f, z);
+            var liftCenter = new Vector3(-.32f, 4.46f + landing * 1.5f, 254.76f + landing * 4.63f);
+            focus = Vector3.Lerp(focus, liftCenter, shaft);
+            span = Mathf.Lerp(span, 4.65f, shaft);
+
+            // Keep both floors visible when climbing to the listening pipes.
+            float wall = Blend(259.6f, 266.4f, z);
+            float stair = Blend(270.2f, 277f, z);
+            var wallCenter = new Vector3(-.62f, 8.64f, 269.49f + 4.76f * stair);
+            focus = Vector3.Lerp(focus, wallCenter, wall);
+            span = Mathf.Lerp(span, 3.96f, wall);
+
+            if (tower && tower.gameObject.activeInHierarchy)
+            {
+                // One stationary wide shot holds all four floors and the dial.
+                focus = tower.transform.position + new Vector3(-.7f, 5.55f, 0);
+                span = 6.93f;
+                aspect = 1.58f;
+            }
+
+            float boom = trackDistance * (span / halfHeight) * Mathf.Max(1f, aspect / view.aspect);
+            SetExtension(Mathf.Max(0f, boom - (tower && tower.gameObject.activeInHierarchy ? 13f : trackDistance)));
+            view.fieldOfView = trackLens;
+            view.transform.SetPositionAndRotation(focus - aim * Vector3.forward * boom, aim);
+        }
+
+        public void Follow(TheoMotor motor, float dt)
         {
             if (dt <= 0f) return;
-            run = Mathf.Lerp(run, motor.RunAmount, 1f - Mathf.Exp(-4.8f * dt));
             if (SideView)
             {
-                if(tower && tower.gameObject.activeInHierarchy)
-                {
-                    // Keep the dial and the route in frame on stairs. Ease in to
-                    // see the footsteps reaching the threshold while bracing.
-                    var origin=tower.transform.position;
-                    float zoom=tower.CloseUp;
-                    float height=transform.position.y-origin.y;
-                    Vector3 center=origin+new Vector3(-.7f,5.14f+.374f*height,0);
-                    center=Vector3.Lerp(center,new Vector3(0,transform.position.y+1.16f,transform.position.z*.62f+origin.z*.38f),zoom);
-                    var aimClock=Quaternion.Euler(7.7f+zoom*10,-90,0);
-                    view.fieldOfView=44;
-                    float boom=Mathf.Lerp(15.57f,8.18f,zoom)*Mathf.Max(1,1.58f/view.aspect);
-                    view.transform.SetPositionAndRotation(center-aimClock*Vector3.forward*boom,aimClock);
-                    return;
-                }
-                // All smoothing is relative to Theo. Crossing a room boundary never pans backwards.
-                float travel = motor.Velocity.z;
-                float target = Mathf.Abs(travel) < 0.08f ? Mathf.Lerp(.58f, -1.12f, listen) :
-                    Mathf.Sign(travel) * Mathf.Lerp(1.03f, 1.57f, run);
-                if (motor.Velocity.sqrMagnitude < .01f)
-                    target = Mathf.Lerp(Mathf.Lerp(target, 1.49f, absence), .12f, answer);
-                lead = Mathf.Lerp(lead, target, 1f - Mathf.Exp(-3.4f * dt));
-                depth = Mathf.Lerp(depth, transform.position.x * 0.55f, 1f - Mathf.Exp(-4f * dt));
-                float furnace = Mathf.SmoothStep(0,1,Mathf.InverseLerp(203,208,transform.position.z))
-                    * (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(213,217,transform.position.z)));
-                float basin=Mathf.SmoothStep(0,1,Mathf.InverseLerp(224,228,transform.position.z));
-                float lens = trackLens + basin*10.2f + furnace * 3.6f + run * 1.6f - answer * 11.5f - wait * 6.5f + pursuit * 2.8f;
-                view.fieldOfView = lens;
-                float framing = Mathf.Max(1f, 1.5f / view.aspect);
-                Vector3 focus = new Vector3(depth, 1.38f + basin*(.914f+.256f*transform.position.y) + furnace*.42f - wait*.37f - .075f * motor.CrouchAmount - .54f * answer, transform.position.z + basin*Mathf.Lerp(3.14f,.08f,Mathf.InverseLerp(228,234,transform.position.z)) + lead - wait * .7f + pursuit*.48f);
-                // Reveal both carriers together so the player can read the brake timing.
-                float shaft=Mathf.SmoothStep(0,1,Mathf.InverseLerp(246.4f,251.7f,transform.position.z));
-                float landing=Mathf.SmoothStep(0,1,Mathf.InverseLerp(256.8f,261.1f,transform.position.z));
-                focus.y=Mathf.Lerp(focus.y,4.457f+landing*1.5f,shaft);
-                focus.z=Mathf.Lerp(focus.z,254.76f+lead*.17f+landing*4.63f,shaft);
-                view.fieldOfView=Mathf.Lerp(lens,55.8f-landing*13,shaft);
-                if(lift && lift.SatchelFocus>0)
-                {
-                    // Give the two folded birds a moment of their own before the ascent.
-                    float amount=lift.SatchelFocus;
-                    focus=Vector3.Lerp(focus,lift.bag.position+new Vector3(.19f,.72f,-.14f),amount);
-                    view.fieldOfView=Mathf.Lerp(view.fieldOfView,26.4f,amount);
-                }
-                // Show the speaking tube and its outlet in one frame. Pan to the stairwell at the far end.
-                float wall=Mathf.SmoothStep(0,1,Mathf.InverseLerp(260.9f,265.7f,transform.position.z));
-                float upper=Mathf.InverseLerp(6,9.1f,transform.position.y);
-                float along=transform.position.z;
-                var listening=new Vector3(-.62f,8.627f+upper*1.117f,
-                    Mathf.Lerp(269.49f,274.25f,Mathf.InverseLerp(270.8f,276.98f,along))+lead*.22f);
-                focus=Vector3.Lerp(focus,listening,wall);
-                view.fieldOfView=Mathf.Lerp(view.fieldOfView,46.8f-6.87f*upper,wall);
-                Quaternion angle = Quaternion.Euler(10.5f+pursuit*4f, -86f+pursuit*34f+wait*31f, 0f);
-                view.transform.SetPositionAndRotation(focus - angle * Vector3.forward * (trackDistance * framing), angle);
+                FollowSide(dt);
                 return;
             }
-            view.fieldOfView = fieldOfView + run * runWidening;
+
+            view.fieldOfView = fieldOfView;
             Quaternion rotation = Quaternion.Euler(pitch, yaw, 0);
-            // Filter a relative offset so a room wrap never sends the camera across the map.
-            followOffset = Vector3.Lerp(followOffset, -motor.Velocity * 0.072f, 1f - Mathf.Exp(-9f * dt));
             Vector3 pivot = transform.position + Vector3.up * (.85f - .19f * motor.CrouchAmount);
-            Vector3 desired = rotation * new Vector3(shoulder, 0, -distance) + followOffset;
+            Vector3 desired = rotation * new Vector3(shoulder, 0, -distance);
             // Check the line of sight as well as the boom. Bed end panels extend above
             // the mattress collider, so keep the lens on Theo's side of the furniture.
             float limit = desired.magnitude;
@@ -178,6 +226,7 @@ namespace Apeirophobia.RollCall
 
         void OnDisable()
         {
+            SetExtension(0f);
             Cursor.lockState = CursorLockMode.None;
         }
     }

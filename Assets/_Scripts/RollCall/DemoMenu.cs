@@ -42,7 +42,7 @@ namespace Apeirophobia.RollCall
         Vector2 pointer;
         Vector3 cameraStart;
         Quaternion angleStart;
-        float startingLens,doorLight;
+        float startingLens,doorLight,startingExtension;
         float Age => Time.unscaledTime-since;
         bool InTitle => page==Page.Title || (page!=Page.Game && page!=Page.Ending && page!=Page.End && parent==Page.Title);
         Choice[] Items => page switch {
@@ -337,6 +337,7 @@ namespace Apeirophobia.RollCall
             cameraStart=game.view.transform.position;
             angleStart=game.view.transform.rotation;
             startingLens=game.view.fieldOfView;
+            startingExtension=orbit.Extension;
             doorLight=game.promise.landing.glow[3].intensity;
             Show(Page.Ending);
         }
@@ -356,6 +357,7 @@ namespace Apeirophobia.RollCall
             else if(page==Page.Ending)
             {
                 float u=Mathf.SmoothStep(0,1,Age/4.32f);
+                orbit.SetExtension(Mathf.Lerp(startingExtension,0,u));
                 game.promise.landing.glow[3].intensity=Mathf.Lerp(doorLight,.27f,u);
                 Vector3 eye=game.transform.position+new Vector3(3.48f,1.03f,-1.62f);
                 var look=game.transform.position+new Vector3(0,.867f,.38f);

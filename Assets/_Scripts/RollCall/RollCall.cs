@@ -195,8 +195,12 @@ namespace Apeirophobia.RollCall
             MoveOrigin(spawn);
         }
 
-        void MoveOrigin(Vector3 position)
+        void MoveOrigin(Vector3 position) => Relocate(position, false);
+
+        void Relocate(Vector3 position, bool seam)
         {
+            if (seam) orbit.CrossSeam(position.z - transform.position.z);
+            else orbit.CutToPlayer();
             // Update both neighbours before rendering. Preserve any overshoot and camera orbit.
             motor.enabled = false;
             transform.position = position;
@@ -325,7 +329,7 @@ namespace Apeirophobia.RollCall
                     bool glance = keys != null && keys.qKey.isPressed;
                     bool turned = theo.transform.forward.z < -.62f || (!orbit.SideView && view.transform.forward.z < -.62f);
                     float jump = stacks.Advance(pos, movement, glance || turned, dt);
-                    if (jump > 0) MoveOrigin(pos - Vector3.forward * jump);
+                    if (jump > 0) Relocate(pos - Vector3.forward * jump, true);
                     if (stacks.Complete) copyRoom.Advance(pos, movement, dt);
                     return;
                 }
@@ -336,7 +340,7 @@ namespace Apeirophobia.RollCall
                 leavingFirstBed = direction < 0 && keepsakes.AllFound && !keepsakes.Returned;
                 keepsakes.CrossThreshold(retracing);
                 signal.CrossThreshold();
-                MoveOrigin(pos - Vector3.forward * (length * direction));
+                Relocate(pos - Vector3.forward * (length * direction), true);
                 pos = transform.position;
             }
 
@@ -389,8 +393,7 @@ namespace Apeirophobia.RollCall
         void LateUpdate()
         {
             if (menu==null || menu.CameraOwnsFrame()) return;
-            if (!library.Inspecting && !signal.Reading && orbit && movement) orbit.Follow(movement, Time.deltaTime,
-                Mathf.Max(signal.ListenWeight, stacks.Listen), signal.LookForFriend, contact.AnswerFocus, promise.Tension, promise.CloseUp);
+            if (!library.Inspecting && !signal.Reading && orbit && movement) orbit.Follow(movement, Time.deltaTime);
             if (leavingFirstBed)
             {
                 GeometryUtility.CalculateFrustumPlanes(view, cameraPlanes);
