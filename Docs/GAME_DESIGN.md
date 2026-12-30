@@ -32,7 +32,7 @@ The usual loop is to notice a clue, test the room, make a route, take a risk and
 | Place | Player action and story consequence |
 | --- | --- |
 | Dormitory | Search at different depths for the train, top and boat. Each recalls a memory. The next doorway reveals the original doll chair. Find the key, open and push the trunk, climb and offer the bird at 023. Cross once more for 021's knock and answer roll call alone. |
-| Reading room | Distract the Keeper, use cover, investigate the book and visit chair 023. The two reading lights and the reply establish a pattern. |
+| Reading room | Choose either aisle around the central stacks. Lure the Keeper to one side with a marble or switch sides at an end. Fetch the seating plan, unlock the red book and carry it to the table for chair 023. The cart and crawl passage are optional. The two reading lights and the reply establish a pattern. |
 | Shifting stacks and paired desks | Exploit the Keeper's routines. Hearing Theo's own steps replayed through the windows makes the apparent follower uncertain. The paired plates respond as if someone has stayed behind. |
 | Forbidden archive | Distract the Keeper, borrow the key, unlock the grille, read the register and return the key. |
 | The Promise and serving hatch | Hold the door for approaching footsteps. Follow the prints, sneak past the tables, retrieve the spare plate and set a place for 023. |

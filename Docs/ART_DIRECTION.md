@@ -40,6 +40,14 @@ The satchel is a useful framing test. Let Theo finish the reach, step aside and 
 
 The [original lift exit capture](References/LiftExit.png) records the lighting and scale before the landing opened into the Listening Wall.
 
+## Reading room
+
+| Foreground aisle | Rear aisle |
+| --- | --- |
+| [![Theo passing the Keeper on the near side of the island](References/CentralStacks.png)](References/CentralStacks.png) | [![Theo visible behind the shelves and the Keeper](References/RearAisle.png)](References/RearAisle.png) |
+
+The central bookcases should hide Theo from the lantern while leaving the Keeper’s shoulders visible above the books. Keep both ends clear. When Theo is behind the island, reveal just his silhouette and a little floor around him. Both sections must behave as one continuous piece of cover. The cart and crawl passage sit off the main path at the book end.
+
 ## Empty Lift finishes
 
 [![Theo behind the iron screens with the two weights and the brake dial visible in Play Mode](References/LiftFinishes.png)](References/LiftFinishes.png)
