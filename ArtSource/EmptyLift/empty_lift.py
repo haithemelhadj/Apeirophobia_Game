@@ -97,7 +97,7 @@ def band(x,y,z,r,axis=(0,0,1)):
 
 brass=('ca8e49',.76,.49);sable=('201c1b',.36,.29);teal=('274341',.48,.29)
 leather=('8d4322',.04,.34);edge=('b66a34',.08,.39);rope=('ae8056',.05,.24)
-hide=('582e1e',.06,.34);glass=('ffbe67',2.38,.51);jade=('39be87',1.78,.47)
+hide=('582e1e',.06,.34);glass=('ffbe67',2.38,.51);jade=('208958',1.78,.37)
 # Cast driving sheave, grooved tyre and stepped hub
 spin((0,0,0),[(1.17,-.14),(1.2,-.18),(1.37,-.18),(1.42,-.14),(1.42,-.09),(1.36,-.044),(1.36,.044),(1.42,.09),(1.42,.148),(1.38,.18),(1.21,.18),(1.17,.132)],[trim,iron,brass,trim,scale,iron,trim,gold,trim,iron,brass,trim],72,axe,True)
 for i in range(8):
@@ -201,7 +201,21 @@ rim((0,-.117,0),.928,.058,brass,n=64)
 for i in range(33):
  a=pi*(.03+.94*i/32)
  rod((.815*cos(a),-.129,.815*sin(a)),((.672 if i%4==0 else .74)*cos(a),-.129,(.672 if i%4==0 else .74)*sin(a)),.013,sable,6)
-arc(0,0,-.134,.602,1.401,1.741,jade,.069)
+# Flush enamel on the face. A hollow torus segment exposed its open ends
+# and intersected the face when viewed from either side of the gallery.
+# Match EmptyLift's 67 degree sweep, 0.22 m tolerance and 1.6 m half-travel.
+half_band=67*pi/180*.22/1.6
+def enamel_sector(r0,r1,angle,depth,finish):
+ start=len(V)
+ for j in range(17):
+  a=pi/2-angle+2*angle*j/16
+  for r in (r0,r1):
+   V.append((r*cos(a),-depth,r*sin(a)))
+  if j:
+   k=start+2*j
+   face([k-2,k-1,k+1,k],finish)
+enamel_sector(.512,.665,half_band+.023,.126,sable)
+enamel_sector(.527,.651,half_band,.131,jade)
 for x in [-.157,.157]:
  disc(x,-.364,-.129,.107,.019,trim,12)
 bolts(0,0,-.176,.932,12,.028)
