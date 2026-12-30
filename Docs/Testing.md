@@ -80,6 +80,12 @@ Wait for completed or up_to_date. Require compilationFailed false. Capture the i
 
 Walk, sprint, crouch and stop in Roll Call and the three original gameplay scenes. Use the original Shift and left Ctrl toggles in the older levels. Listen for short light footfalls, a quicker run and softer crouched steps. Check that standing, sliding against a barrier without travelling, changing rooms, jumping and climbing do not trigger walking sounds. Crouch and stand without moving. Neither action should trigger audio. Walk while crouched and check for quiet shoe contacts. Try the latch, drawer and climb in Roll Call.
 
+## Camera comfort checks
+
+- From New Game, take short steps in both directions and in depth. Crouch and stand. Check that static objects stay still. Sprint, reverse, stop and cross each dormitory seam. There should be no look-ahead swing, recentering or zoom. Repeat at the folding arch.
+- During chases and door holds, verify a fixed side angle and 31° field of view. In orbit, check the 46° field of view while sprinting and confirm that collision avoidance still works.
+- Check the foreground toys, both lift carriers, the speaking tubes, the upper catwalk and the tower dial. Wait at each door. Verify that the final camera move begins after the last interaction and that Play Again restores normal fog. Check narrow layouts separately.
+
 ## Portfolio demo checks
 
 - Test Escape on an open note, then in gameplay. Cancel and confirm R. Confirm Main Menu, select Continue and verify the room entrance after closing and reopening the game. Check that New Game warns before replacing a save.

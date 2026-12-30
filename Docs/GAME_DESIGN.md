@@ -65,6 +65,8 @@ Keep the identity of the person answering open. The demo stands on its own. Two 
 | Escape | Close an open document first. Otherwise pause and release the cursor. |
 | R | Confirm a restart from the last saved entrance. |
 
+Steady Follow is the default side view. Short turns, crouching and waiting keep the room still. Holding a door, sprinting and chases leave the lens and angle alone. Tab gives the player manual orbit control with a constant field of view.
+
 The title and pause menus support mouse input, arrows or WASD, Enter and Escape. Continue loads the last saved entrance. Patrol catches can return Theo to a nearer place during play. New Game replaces the saved entrance after confirmation.
 
 The tag shows the next available action and relevant items. Let footsteps follow gait and surface. Let the clock fade with distance. Keep mechanical cues distinct from the two knocks and allow a quiet interval for listening.

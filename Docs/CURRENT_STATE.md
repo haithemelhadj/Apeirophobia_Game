@@ -5,7 +5,7 @@
 | Item | Baseline |
 | --- | --- |
 | Branch | `ReworkedApeirophobia` |
-| Last verified gameplay revision | [ddc7d35 · Final roll call and live menus](https://github.com/haithemelhadj/Apeirophobia_Game/commit/ddc7d351ffee1e98ebed591a8ffa4bd0f2b5f2ba) · 2026-12-30 |
+| Last verified gameplay revision | [a7309f1 · Steady Follow](https://github.com/haithemelhadj/Apeirophobia_Game/commit/a7309f1d858c6ecddb9224855fa06fc2339f031b) · 2026-12-30 |
 | Editor | Unity 6000.3.24f1 · [version file](../ProjectSettings/ProjectVersion.txt) |
 | Start | Open [RollCall.unity](../Assets/_Scenes/Gameplay/RollCall.unity) directly and press Play. The original menu and build order still select the graduation game. |
 | Playable endpoint | The last door on the Clockwork Landing triggers [the final roll call](GAME_DESIGN.md#demo-ending). Credits, Play Again, Main Menu and Quit follow. |
@@ -20,15 +20,15 @@ Theo finally waited for the missing footsteps. At the top door, he answers for 0
 
 ## Most recent verification
 
-- **Menus.** A local Play Mode harness used keyboard and mouse input. Tested New Game, Continue, volume and sensitivity, Controls, Credits, cancelling Quit, pause and resume, checkpoint restart and returning to the title. Pause held scaled time and suspended scene sound.
-- **Saves.** Continue restored the landing across Play Mode sessions. Staged each later entrance individually and walked on its floor. Rechecked the stacks after correcting sound activation. Saves restore room entrances. Local retries during play keep their existing rules.
-- **Ending.** Starting from Continue at the tower, completed both waits and all three flights, crossed the exit, checked the caption sequence and both knock events, and reviewed the turn and fade. Credits returned to the end screen. Play Again cleared both waits and returned to the dormitory. Compilation passed and the final Play Mode test logged no new console errors.
-- **Windows.** Windows x64 build succeeded. The standalone player launched in a hidden window without logged errors during the startup check. The game flow was exercised in the editor. Verified the local ZIP’s 187 files and excluded Burst debugging data. Play Mode, automatic ticking and background running are off.
+- **Steady Follow.** Play Mode tests covered short steps in both axes, crouching, running, reversing, two dormitory crossings and switching to orbit. Small movements produced zero measured camera displacement. Through both wraps the side lens held at 31° and rotation stayed fixed. The orbit lens held at 46° during a sprint. See [the camera checklist](Testing.md#camera-comfort-checks).
+- **Wide shots.** Reviewed the room entrances, pump, lift and speaking tubes. The first tower test revealed that distance fog obscured the dial. Tested fog compensation in Play Mode, then adjusted the framing for the upper door. Checked projected door bounds at 4:3, 16:9 and 21:9. The test of all four floors with the final framing is still outstanding.
+- **Editor.** A script reload during a Play Mode session cleared the runtime menu reference and caused exceptions in RollCall.Update. A fresh Play Mode session ran without new errors. Recompile out of Play Mode. Camera comfort still needs player feedback.
+- **Windows before the camera update.** A local QA player used keyboard input from New Game through the dormitory, reading room, stacks, windows, paired plates and into the archive. The Keeper caught Theo and retries worked. The session reached the archive key before the player returned to the dormitory. The active renderer checks found no missing meshes or unsupported shaders. Three inactive vintage bed objects have empty mesh filters. The release ZIP needs rebuilding for Steady Follow.
 
 ## Next session
 
-1. Verify the checkout and review the [test route](Testing.md#roll-call-playthrough). The full dormitory-to-ending route has not been played in one sitting since the menus were added.
-2. Prioritize a complete Windows playthrough before distribution. Check windowed and fullscreen layouts, cold saves, quiet sound cues and Theo’s silhouette on the lower landing in both camera modes. Preserve the original graduation game.
+1. Test the tower holds and final roll call with the new framing, then rebuild the Windows demo. Keep the temporary input driver out of the release. Preserve the original graduation game.
+2. Complete the [Windows route](Testing.md#roll-call-playthrough) in one session. Review the seating clue, readability of the archive lock behind the grille, geometry and shaders under movement, and inactive bed components before distribution.
 3. Offer three choices for new design decisions. Include pictures before new modeling work.
 
 ## Keeping these files current

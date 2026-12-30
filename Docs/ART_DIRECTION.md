@@ -32,11 +32,11 @@ The dormitory sets the scale and the quiet. The pump room shows how to keep that
 
 ## Camera and interface
 
-Use the side view to show cause and effect in the same shot. Keep the orbit view usable. Check both sides of a doorway, the foreground path and the view behind tall furniture. Stage changes outside the player's view. Test a quick reversal.
+**Steady Follow** keeps the side camera still for small changes of direction and crouching. Hold a fixed lens and angle during play. Follow only beyond the central zone, with extra distance on the approach to tall puzzles. Keep the Keeper, clues and Theo readable together. Save the final camera move for after control ends. Keep the orbit view usable. Check both sides of a doorway, the foreground path and the view behind tall furniture. Stage changes outside the player's view. Test a quick reversal.
 
-![Theo steps away from the open satchel so both birds remain visible](References/TwoBirds.png)
+![Steady Follow during the dormitory run in Play Mode](References/SteadyRun.png)
 
-The satchel is a useful framing test. Let Theo finish the reach, step aside and reveal both birds. Ease back to the playable route. Keep the 021 school tag, pencil mark and contextual action legible without covering the clue. Personal writing uses Koch Antiqua. School records use Lumios Typewriter. Preserve the clear-text toggle and the lantern reveal.
+The satchel is a useful framing test. Let Theo finish the reach, step aside and reveal both birds. Keep the route and carriers visible throughout. The [earlier close-up](References/TwoBirds.png) shows the detail of the birds. Keep the 021 school tag, pencil mark and contextual action legible without covering the clue. Personal writing uses Koch Antiqua. School records use Lumios Typewriter. Preserve the clear-text toggle and the lantern reveal.
 
 The [original lift exit capture](References/LiftExit.png) records the lighting and scale before the landing opened into the Listening Wall.
 
@@ -56,9 +56,9 @@ Both images above are approved concepts. The capture below shows C2 in Play Mode
 | --- | --- |
 | ![Clock, stairs and the first door](References/Clockwork-Concept.png) | ![Clock and four doors in Unity](References/Clockwork.png) |
 
-The wide camera shows the dial and stairs. Bring the camera in as Theo braces the door. The flight runs behind Theo, leaving the wet soles visible in the wedge of light. The four dormitory clock sounds return at a lower pitch and quieten during the wait.
+The wide camera shows the dial and stairs. Hold the composition while Theo braces either door. The flight runs behind Theo, leaving the wet soles visible in the wedge of light. The four dormitory clock sounds return at a lower pitch and quieten during the wait.
 
-![Theo holds the second door as footsteps approach in Unity Play Mode](References/ClockDoor.png)
+[Earlier framing of the second door](References/ClockDoor.png)
 
 | C3.2 · Drowned Stair concept | C3.3 · Coat That Waited concept |
 | --- | --- |

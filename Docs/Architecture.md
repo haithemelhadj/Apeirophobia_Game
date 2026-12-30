@@ -23,6 +23,10 @@ The highest entrance reached is saved in `Apeirophobia.RollCall.v1.room` in Play
 
 The tower’s final Safe state starts a timed camera move, captions, two knocks and a look back. Play Again starts a fresh run. [DemoBuild](../Assets/_Scripts/Editor/DemoBuild.cs) builds just RollCall.unity for Windows x64 while preserving the graduation game’s scene list.
 
+### Steady Follow
+
+[TheoCamera](../Assets/_Scripts/RollCall/TheoCamera.cs) tracks a point in the room. The point moves only when Theo leaves a central zone in depth or along the corridor. A damped follower drives the camera from that point. Repeated doorways shift both points by the same offset. Retries and Continue reset them. The side lens stays at 31 degrees. Wider rooms change the camera distance along the route, with a matching adjustment to linear fog and far clipping. The tower uses a fixed view. Orbit, the menu and the ending release the extra fog distance.
+
 ### Prompts and notes
 
 `SchoolHud` draws the worn 021 tag and its pencil marks from the puzzle state. The current interaction supplies a world position for the mark. `RollCall` projects it through the active camera and keeps contextual controls on the tag. The toy drawings follow the serialized order of the train, top and boat. The scene uses Koch Antiqua for Theo’s notes and Lumios Typewriter for the school records.
@@ -137,7 +141,7 @@ The return valve enables the listening puzzle. The three replies follow the tap 
 
 ### The Clockwork Landing
 
-[ClockworkLanding](../Assets/_Scripts/RollCall/ClockworkLanding.cs) takes control when the Listening Wall enters Safe. PromisePassage forwards input and fades and checks for the final Safe state. The tower stays inactive until the crossing. The side camera frames the stairs and moves toward Theo’s hands as he braces a door.
+[ClockworkLanding](../Assets/_Scripts/RollCall/ClockworkLanding.cs) takes control when the Listening Wall enters Safe. PromisePassage forwards input and fades and checks for the final Safe state. The tower stays inactive until the crossing. The side camera holds all four landings in one composition during play.
 
 Floor indices run from zero at the bottom to three at the exit. Each landing owns its collisions, prints, door, light and spill. During traversal the motor follows the tread line with both sets of barriers off. Destination barriers activate as Theo steps off. Each new print is paired with a footstep. A completed wait advances the hands and the bird. A premature crossing reverses the hands and restores the checkpoint under a fade.
 
