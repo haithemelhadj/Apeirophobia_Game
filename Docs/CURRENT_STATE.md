@@ -5,7 +5,7 @@
 | Item | Baseline |
 | --- | --- |
 | Branch | `ReworkedApeirophobia` |
-| Last verified gameplay revision | [a7309f1 · Steady Follow](https://github.com/haithemelhadj/Apeirophobia_Game/commit/a7309f1d858c6ecddb9224855fa06fc2339f031b) · 2026-12-30 |
+| Last verified gameplay revision | [958fa82 · Empty Lift finishes](https://github.com/haithemelhadj/Apeirophobia_Game/commit/958fa82095d7ac9a5a9311d7f9b133761325f4c0) · 2026-12-30 |
 | Editor | Unity 6000.3.24f1 · [version file](../ProjectSettings/ProjectVersion.txt) |
 | Start | Open [RollCall.unity](../Assets/_Scenes/Gameplay/RollCall.unity) directly and press Play. The original menu and build order still select the graduation game. |
 | Playable endpoint | The last door on the Clockwork Landing triggers [the final roll call](GAME_DESIGN.md#demo-ending). Credits, Play Again, Main Menu and Quit follow. |
@@ -20,10 +20,12 @@ Theo finally waited for the missing footsteps. At the top door, he answers for 0
 
 ## Most recent verification
 
+- **Empty Lift.** In Unity Play Mode, checked the gallery lighting and [brake marker](ART_DIRECTION.md#empty-lift-finishes) from the iron screens and the lift. Played from the gallery entrance through hiding, loading both weights, an early brake release, a successful retry and the crossing to the satchel. No new console errors during the run.
+
 - **Steady Follow.** Play Mode tests covered short steps in both axes, crouching, running, reversing, two dormitory crossings and switching to orbit. Small movements produced zero measured camera displacement. Through both wraps the side lens held at 31° and rotation stayed fixed. The orbit lens held at 46° during a sprint. See [the camera checklist](Testing.md#camera-comfort-checks).
 - **Wide shots.** Reviewed the room entrances, pump, lift and speaking tubes. The first tower test revealed that distance fog obscured the dial. Tested fog compensation in Play Mode, then adjusted the framing for the upper door. Checked projected door bounds at 4:3, 16:9 and 21:9. The test of all four floors with the final framing is still outstanding.
 - **Editor.** A script reload during a Play Mode session cleared the runtime menu reference and caused exceptions in RollCall.Update. A fresh Play Mode session ran without new errors. Recompile out of Play Mode. Camera comfort still needs player feedback.
-- **Windows before the camera update.** A local QA player used keyboard input from New Game through the dormitory, reading room, stacks, windows, paired plates and into the archive. The Keeper caught Theo and retries worked. The session reached the archive key before the player returned to the dormitory. The active renderer checks found no missing meshes or unsupported shaders. Three inactive vintage bed objects have empty mesh filters. The release ZIP needs rebuilding for Steady Follow.
+- **Windows before the camera update.** A local QA player used keyboard input from New Game through the dormitory, reading room, stacks, windows, paired plates and into the archive. The Keeper caught Theo and retries worked. The session reached the archive key before the player returned to the dormitory. The active renderer checks found no missing meshes or unsupported shaders. Three inactive vintage bed objects have empty mesh filters. The release ZIP needs rebuilding for Steady Follow and the Empty Lift fixes.
 
 ## Next session
 

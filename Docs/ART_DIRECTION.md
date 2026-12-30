@@ -40,6 +40,14 @@ The satchel is a useful framing test. Let Theo finish the reach, step aside and 
 
 The [original lift exit capture](References/LiftExit.png) records the lighting and scale before the landing opened into the Listening Wall.
 
+## Empty Lift finishes
+
+[![Theo behind the iron screens with the two weights and the brake dial visible in Play Mode](References/LiftFinishes.png)](References/LiftFinishes.png)
+
+Keep the cool lights clear of the iron uprights. Warm light should pick up the oak grain on both weight stands, even as the Keeper walks away. The stands use [WeightShelf](../Assets/Art/RollCall/Ward/WeightShelf.mat) so their finish can be tuned independently of the rest of the woodwork.
+
+The green enamel sits flat over a dark border. Its half-angle of 9.21° follows the brake tolerance of 0.22 m over 1.6 m of travel for a 67° needle sweep. If those values change, update the [dial source](../ArtSource/EmptyLift/empty_lift.py) and check both ends of the marking from the screens and the platform.
+
 ## The Listening Wall and the landing
 
 | C2 · The Listening Wall | C3 · The Landing That Waited |
