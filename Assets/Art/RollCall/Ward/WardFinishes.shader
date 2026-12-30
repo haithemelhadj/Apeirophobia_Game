@@ -4,6 +4,7 @@ Shader "Apeirophobia/Ward finishes"
         _Weave ("Fabric", Range(0,1)) = 0
         _Value ("Reflectance", Range(.5,2)) = 1
         [HideInInspector] _Cutaway("Camera cutaway",Range(0,1))=0
+        [HideInInspector] _ShelfWindow("Shelf window",Vector)=(0,0,0,0)
         [HideInInspector] _Cull("Cull",Float)=0
     }
     SubShader
@@ -27,6 +28,7 @@ Shader "Apeirophobia/Ward finishes"
                 float _Weave;
                 float _Value;
                 float _Cutaway;
+                float4 _ShelfWindow;
             CBUFFER_END
             struct Data {float4 pos:SV_POSITION;float3 world:TEXCOORD0;float3 normal:TEXCOORD1;float3 local:TEXCOORD2;half4 tint:COLOR;float fog:TEXCOORD3;};
             Data Vert(float4 vertex:POSITION,float3 normal:NORMAL,half4 col:COLOR){
@@ -58,7 +60,18 @@ Shader "Apeirophobia/Ward finishes"
                 if (_Cutaway > .001)
                 {
                     float noise = frac(52.982 * frac(dot(floor(i.pos.xy),float2(.06711056,.00583715))));
-                    clip(noise-_Cutaway);
+                    float fade = _Cutaway;
+                    if (_ShelfWindow.w > 0)
+                    {
+                        // Only reveal pixels between the lens and Theo. Both
+                        // sections use one continuous opening across the seam.
+                        float3 rel = i.world - _ShelfWindow.xyz;
+                        float3 view = GetWorldSpaceNormalizeViewDir(i.world);
+                        float alongRay = dot(rel,view);
+                        float radius = length(rel - alongRay*view);
+                        fade *= (1-smoothstep(.48,.81,radius))*smoothstep(0,.2,alongRay);
+                    }
+                    clip(noise-fade);
                 }
                 half3 n=normalize(i.normal);
                 half3 eye=GetWorldSpaceNormalizeViewDir(i.world);

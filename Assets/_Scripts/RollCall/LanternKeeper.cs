@@ -4,8 +4,6 @@ using UnityEngine.Playables;
 
 namespace Apeirophobia.RollCall
 {
-    // The reading aisle has fixed furniture. Stay in the walkable strip between
-    // the desk and short stack, widening at the far end beyond both pieces.
     public sealed class LanternKeeper : MonoBehaviour
     {
         public Animator actor;
@@ -38,7 +36,7 @@ namespace Apeirophobia.RollCall
         public Vector3 Route(bool outward) => Later ?
             anchor+Vector3.forward*(outward ? 2.34f : -1.45f) : InGallery ?
             anchor + Vector3.forward*(outward ? 2.03f : -.84f) : anchor + (outward ?
-            new Vector3(-.48f,0,2.64f) : new Vector3(.51f,0,-.98f));
+            new Vector3(Lane,0,.88f) : new Vector3(-Lane,0,-.22f));
 
         public Vector3 Reachable(Vector3 point)
         {
@@ -48,12 +46,45 @@ namespace Apeirophobia.RollCall
             if (InGallery)
                 return new Vector3(Mathf.Clamp(point.x,aisleX-.12f,aisleX+.14f),floorY,
                     Mathf.Clamp(point.z,anchor.z-3.6f,anchor.z+aisleEnd));
-            float z = Mathf.Clamp(point.z-anchor.z,-1.01f,2.74f);
-            float widen = Mathf.InverseLerp(1.58f,2.48f,z);
-            float start = Mathf.InverseLerp(-.25f,-1,z);
-            float x = Mathf.Clamp(point.x-anchor.x,.68f-1.37f*widen-.97f*start,
-                1.02f+.55f*widen+.21f*start);
+            // Keep the Keeper on the circuit around the two bookcases. Project
+            // every sound, sighting and step onto its nearest accessible edge.
+            var p = point-anchor;
+            float x = Mathf.Clamp(p.x,-Lane,Lane);
+            float z = Mathf.Clamp(p.z,-End,End);
+            if (Lane-Mathf.Abs(x) < End-Mathf.Abs(z)) x = Mathf.Sign(x)*Lane;
+            else z = Mathf.Sign(z)*End;
             return anchor + new Vector3(x,0,z);
+        }
+
+        // The island extends 0.4 m across and 1.64 m along either side of
+        // the pendant. Leave room for the coat and the swinging lantern.
+        const float Lane = 1.36f, End = 2.42f;
+        public Vector3 SortingStop => anchor + new Vector3(-Lane,0,1.12f);
+
+        Vector3 NextCorner(Vector3 goal)
+        {
+            var a = Position-anchor;
+            var b = Reachable(goal)-anchor;
+            bool side = Mathf.Abs(a.x)>=Lane-.01f;
+            bool end = Mathf.Abs(a.z)>=End-.01f;
+            bool toSide = Mathf.Abs(b.x)>=Lane-.001f;
+            bool toEnd = Mathf.Abs(b.z)>=End-.001f;
+            if ((side && toSide && a.x*b.x>0) || (end && toEnd && a.z*b.z>0))
+                return anchor+b;
+
+            // On opposite edges take the shorter way round. At a corner
+            // prefer the next edge so a turn never targets the current foot.
+            if (side && toSide)
+            {
+                float z = Mathf.Sign(a.z+b.z)*End;
+                return anchor+new Vector3(end && a.z*z>0 ? b.x : a.x,0,z);
+            }
+            if (end && toEnd)
+            {
+                float x = Mathf.Sign(a.x+b.x)*Lane;
+                return anchor+new Vector3(x,0,side && a.x*x>0 ? b.z : a.z);
+            }
+            return anchor+(side ? new Vector3(a.x,0,b.z) : new Vector3(b.x,0,a.z));
         }
 
         public void ResetRoute(Vector3 origin,bool gallery=false,NightShift patrol=null,float laneCentre=0,bool raised=false,float farLimit=2.14f)
@@ -106,15 +137,12 @@ namespace Apeirophobia.RollCall
 
         public void Move(Vector3 goal,Vector3 face,float pace,float dt,Motion pose)
         {
-            var bend = anchor+new Vector3(.74f,0,1.65f);
-            if (!InGallery && ((Position.z < bend.z-.08f && goal.z>bend.z+.08f) ||
-                (Position.z > bend.z+.08f && goal.z<bend.z-.08f)))
-                goal = bend;
+            if (!InGallery && pace>0) goal = NextCorner(goal);
 
             var delta = goal-Position;
             float distance = delta.magnitude;
             bool burst = pace>1.6f;
-            Vector3 heading = distance>.15f && pace>0 ? delta : face-Position;
+            Vector3 heading = distance>(InGallery ? .15f : .01f) && pace>0 ? delta : face-Position;
             float yaw = Vector3.SignedAngle(Forward,heading,Vector3.up);
             float maxTurn = burst ? 224 : pose==Motion.Hush ? 52 : 118;
             turnRate = Mathf.MoveTowards(turnRate,Mathf.Clamp(yaw*4.7f,-maxTurn,maxTurn),dt*(burst ? 780 : 395));

@@ -8,7 +8,7 @@ namespace Apeirophobia.RollCall
         public BoxCollider[] bins;
         public Transform[] bridges;
         public Renderer[] nearShelves;
-        public Renderer coverShelf;
+        public Renderer coverShelf, secondShelf;
         public GameObject clasp, scrap;
         public Light clueLight;
         public AudioSource mechanism;
@@ -28,6 +28,8 @@ namespace Apeirophobia.RollCall
         float[] fades;
         static readonly int Cutaway = Shader.PropertyToID("_Cutaway");
 
+        static readonly int ShelfWindow = Shader.PropertyToID("_ShelfWindow");
+
         // The tall shelf and the low bin trade sides on the second traversal.
         // Fade only the object between the lens and the player.
         public void ShowPath(Transform camera,Vector3 pos,float dt)
@@ -40,15 +42,17 @@ namespace Apeirophobia.RollCall
                 var obstacle = obstacles[i];
                 if (fades[i] == 0 && Mathf.Abs(pos.z - obstacle.transform.position.z) > 5) continue;
                 Bounds bounds = obstacle.bounds;
-                bounds.Expand(new Vector3(.04f,.24f,.6f));
-                bool crossing = obstacle != coverShelf && Mathf.Abs(pos.z - obstacle.transform.position.z) < .73f &&
+                bool island = i >= bins.Length*2;
+                bounds.Expand(new Vector3(.04f,.24f,island ? 1.62f : .6f));
+                bool crossing = !island && Mathf.Abs(pos.z - obstacle.transform.position.z) < .73f &&
                     Mathf.Abs(pos.x - obstacle.transform.position.x) < .72f;
                 bool blocked = !crossing && bounds.IntersectRay(ray,out float at) &&
                                at < toPlayer.magnitude - .13f;
-                float t = Mathf.MoveTowards(fades[i],blocked ? .93f : 0,dt*7);
-                if (t == fades[i]) continue;
+                float t = Mathf.MoveTowards(fades[i],blocked ? (island ? 1 : .93f) : 0,dt*7);
+                if (t == fades[i] && (!island || t == 0)) continue;
                 fades[i] = t;
                 cutaway.SetFloat(Cutaway,t);
+                cutaway.SetVector(ShelfWindow,island ? new Vector4(pos.x,pos.y+.49f,pos.z,1) : Vector4.zero);
                 obstacle.SetPropertyBlock(cutaway);
             }
         }
@@ -58,8 +62,9 @@ namespace Apeirophobia.RollCall
             if (obstacles == null)
             {
                 cutaway = new MaterialPropertyBlock();
-                obstacles = new Renderer[bins.Length * 2 + 1];
-                obstacles[obstacles.Length-1] = coverShelf;
+                obstacles = new Renderer[bins.Length * 2 + 2];
+                obstacles[obstacles.Length-2] = coverShelf;
+                obstacles[obstacles.Length-1] = secondShelf;
                 fades = new float[obstacles.Length];
                 for (int i=0;i<bins.Length;i++)
                 {
@@ -109,11 +114,14 @@ namespace Apeirophobia.RollCall
             PromptPoint = null;
             if (passage == ClosedStacks.Passage.Returned) Swap(true);
             if (hands.Busy) return false;
-            foreach (var bin in bins)
+            for (int i=0;i<bins.Length;i++)
             {
+                var bin = bins[i];
                 Vector3 d = pos - bin.transform.position;
                 float gap = Mathf.Abs(d.z);
                 if (gap > 1.25f) continue;
+                bool under = Mathf.Abs(pos.x-bridges[i].position.x)<=.69f;
+                if (!under && Mathf.Abs(d.x)>.69f) continue;
                 PromptPoint = bin.bounds.center + Vector3.up*bin.bounds.extents.y;
                 if (Mathf.Abs(d.x) <= .69f)
                 {
@@ -123,7 +131,11 @@ namespace Apeirophobia.RollCall
                     hands.Vault(bin,-Mathf.Sign(d.z));
                     return true;
                 }
-                if (gap > .48f) Prompt = "C    Slip underneath";
+                if (gap > .48f)
+                {
+                    PromptPoint = bridges[i].position + Vector3.up;
+                    Prompt = "C    Slip underneath";
+                }
             }
             return false;
         }

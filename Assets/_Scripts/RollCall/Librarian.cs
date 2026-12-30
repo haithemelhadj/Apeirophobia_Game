@@ -29,7 +29,7 @@ namespace Apeirophobia.RollCall
         bool Occupied => Rules.Active ? Rules.Occupied : Later.Active && Later.Engrossed;
         Vector3 Origin => Later.Active ? Later.Origin : Rules.Active ? Rules.Origin : Floor(room.lamp.position);
         Vector3 destination, velocity, lead, check, sweepAxis;
-        Vector3 Shelf => Floor(room.lamp.position)+new Vector3(.77f,0,.19f);
+        Vector3 Shelf => keeper.SortingStop;
         bool counting, shelve;
         int alarms;
         float unreachable, pause, lost, age, linger, cooldown, flight, priority;
@@ -169,7 +169,7 @@ namespace Apeirophobia.RollCall
                     }
                     break;
                 case Behaviour.Tending:
-                    face = counting ? Floor(room.table.position) : Shelf+Vector3.right;
+                    face = counting ? Floor(room.table.position) : Origin;
                     if (age>(counting ? .46f : .82f))
                         pose = counting ? Motion.Attendance : Motion.Shelve;
                     if (age>(counting ? 4.08f : 3.7f))
@@ -232,8 +232,8 @@ namespace Apeirophobia.RollCall
                         priority = pause = 0;
                         if (second)
                         {
-                            Vector3 desk = Rules.Active ? Rules.Cover : Origin+new Vector3(-1.12f,0,1);
-                            Vector3 stack = Rules.Active ? Rules.bell.position : room.routes.coverShelf.transform.position;
+                            Vector3 desk = Rules.Active ? Rules.Cover : keeper.Route(false);
+                            Vector3 stack = Rules.Active ? Rules.bell.position : keeper.Route(true);
                             check = (destination-desk).sqrMagnitude<(destination-stack).sqrMagnitude ? Floor(desk) : Floor(stack);
                             Change(Behaviour.DoublingBack);
                         }
@@ -292,8 +292,8 @@ namespace Apeirophobia.RollCall
             marble.position = hand.position;
             marble.gameObject.SetActive(true);
             // Aim across the runner. Low shelves and desk edges can intercept the arc.
-            float side = pos.x > .85f ? -1 : 1;
-            var landing = Floor(room.lamp.position)+new Vector3(side>0 ? 1.61f : -1.39f,Radius,.18f);
+            float side = pos.x > 0 ? -1 : 1;
+            var landing = Floor(room.lamp.position)+new Vector3(1.79f*side,Radius,.18f);
             float time = Mathf.Clamp(Vector3.Distance(pos,landing)*.37f,.69f,1.28f);
             velocity = (landing-marble.position)/time + Vector3.up*(.5f*Gravity*time);
             gait.Foley.Cloth(.24f);
@@ -353,7 +353,7 @@ namespace Apeirophobia.RollCall
             if (!thrown && cooldown<7.55f && marble.gameObject.activeSelf)
                 marble.gameObject.SetActive(false);
             CanToss = !Away && State!=Behaviour.Chasing && State!=Behaviour.Seizing &&
-                State!=Behaviour.Bracing && State!=Behaviour.Winded && !committed && cooldown<=0 && Mathf.Abs(pos.z-room.lamp.position.z)<3.4f;
+                State!=Behaviour.Bracing && State!=Behaviour.Winded && !committed && cooldown<=0 && Mathf.Abs(pos.z-room.lamp.position.z)<3.85f;
             if (CanToss && keys!=null && keys.fKey.wasPressedThisFrame && !keys.eKey.wasPressedThisFrame)
             {
                 Toss(pos);
